@@ -208,7 +208,7 @@
 
 <header id="siteHeader">
   <div class="header-inner">
-    <div class="brand" id="secretTrigger" title="Нажмите 5 раз для настройки сайта">
+    <div class="brand" id="secretTrigger">
       <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
       <span class="brand-name" data-bind="brandName">STUDIO CUT</span>
     </div>
@@ -842,27 +842,41 @@
   tOv.onclick = (e) => { if (e.target === tOv) closeTheater(); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTheater(); });
 
-  const track = document.getElementById('videoTrack');
+    const track = document.getElementById('videoTrack');
   function upgradeCards() {
     if (!track) return;
     const rows = Array.from(document.querySelectorAll('.saved-row span, .admin-item span')).map(s => s.textContent.trim());
+    const cfgRaw = document.getElementById('cfg');
+    let cfgVideos = [];
+    try {
+      const saved = localStorage.getItem('studioCutCfgV29') || (cfgRaw ? cfgRaw.textContent : '');
+      if (saved) cfgVideos = JSON.parse(saved).videos || [];
+    } catch (e) {}
+
     track.querySelectorAll('.reel-card').forEach((card, i) => {
       if (card.dataset.upgraded) return;
       card.dataset.upgraded = '1';
-      const label = rows[i] || '';
+
+      const vidData = cfgVideos[i] || {};
+      const label = vidData.name || rows[i] || '';
       const rClass = ratioMap[label] || 'ratio-916';
       card.classList.add(rClass);
 
       const vid = card.querySelector('video');
-      const rawSrc = vid ? (vid.getAttribute('src') || '') : '';
+      const rawSrc = vidData.url || (vid ? (vid.getAttribute('src') || '') : '');
       const parsed = parseVideoLink(rawSrc);
       const playSvg = '<div class="ext-play-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>';
 
       if (parsed.type === 'iframe') {
-        card.innerHTML = (parsed.thumb ? '<img src="' + parsed.thumb + '" alt="">' : '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>') + playSvg;
+        if (parsed.thumb) {
+          card.innerHTML = '<img src="' + parsed.thumb + '" alt="" onerror="this.style.display=\'none\'">' + playSvg;
+        } else {
+          card.innerHTML = '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>' + playSvg;
+        }
       } else if (vid) {
         vid.removeAttribute('controls');
         vid.muted = true;
+        if (rawSrc && !rawSrc.startsWith('blob:')) vid.src = rawSrc + '#t=0.1';
         card.insertAdjacentHTML('beforeend', playSvg);
       }
 
@@ -876,7 +890,7 @@
 
   if (track) {
     new MutationObserver(upgradeCards).observe(track, { childList: true });
-    setTimeout(upgradeCards, 150);
+    setTimeout(upgradeCards, 200);
   }
 })();
 </script>
