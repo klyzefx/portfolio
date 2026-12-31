@@ -646,17 +646,17 @@
   applyConfig();
 </script>
 <!-- === ДОПОЛНЕНИЕ ДЛЯ V29: ЧАСТЬ 1 ИЗ 2 === -->
+<!-- === ДОПОЛНЕНИЕ ДЛЯ V29 (РАЗДЕЛЬНЫЕ РЯДЫ 9:16 И 16:9 + ПАРОЛЬ + ТЕАТРАЛЬНЫЙ ПЛЕЕР) === -->
 <style>
   .reel-card { cursor: pointer; }
-  .reel-card.ratio-169 { flex-basis: 448px !important; aspect-ratio: 16 / 9 !important; }
   .reel-card img { width: 100%; height: 100%; object-fit: cover; display: block; background: #04060a; }
+  #horizSection { margin-top: 28px; }
+  #horizTrack .reel-card { flex-basis: 448px !important; aspect-ratio: 16 / 9 !important; }
   .ext-card-cover {
     width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.24), #060912 80%); text-align: center; padding: 16px;
   }
   .ext-host-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent-bright, #60a5fa); text-transform: uppercase; }
-  .ext-play-btn { display: none !important; }
-  .reel-card:hover .ext-play-btn { background: var(--accent, #3b82f6); transform: translate(-50%, -50%) scale(1.08); }
 
   #scTheaterOv {
     position: fixed; inset: 0; background: rgba(3, 5, 9, 0.86); backdrop-filter: blur(12px);
@@ -682,7 +682,7 @@
     display: none; align-items: center; justify-content: center; z-index: 950; padding: 20px;
   }
   #scAuthOv.open { display: flex; }
-  @media (max-width: 900px) { .reel-card.ratio-169 { flex-basis: 300px !important; } }
+  @media (max-width: 900px) { #horizTrack .reel-card { flex-basis: 300px !important; } }
 </style>
 
 <div id="scTheaterOv">
@@ -699,6 +699,7 @@
     </form>
   </div>
 </div>
+
 <!-- === ДОПОЛНЕНИЕ ДЛЯ V29: ЧАСТЬ 2 ИЗ 2 (ИСПРАВЛЕННАЯ) === -->
 <script id="scSecHash" type="text/plain"></script>
 <script>
@@ -909,6 +910,227 @@ const track = document.getElementById('videoTrack');
 
   if (track) {
     new MutationObserver(upgradeCards).observe(track, { childList: true });
+    setTimeout(upgradeCards, 200);
+  }
+})();
+</script>
+  <script id="scSecHash" type="text/plain"></script>
+<script>
+(function () {
+  const HASH_KEY = 'sc_admin_sha256_v29';
+  const RATIO_KEY = 'sc_ratios_v29';
+  let authed = false;
+  let ratioMap = JSON.parse(localStorage.getItem(RATIO_KEY) || '{}');
+
+  function getSavedHash() {
+    const emb = (document.getElementById('scSecHash').textContent || '').trim();
+    return localStorage.getItem(HASH_KEY) || emb;
+  }
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sc_v29_' + str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function parseVideoLink(url) {
+    if (!url) return { type: 'none' };
+    const s = String.fromCharCode(47);
+    const h = 'https:' + s + s;
+    let m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (m) return {
+      type: 'iframe',
+      embed: h + 'https://youtube.com' + s + 'embed' + s + m[1] + '?autoplay=1&rel=0',
+      thumb: h + 'https://ytimg.com' + s + 'vi' + s + m[1] + s + 'hqdefault.jpg',
+      host: 'YouTube'
+    };
+    m = url.match(/kinescope\.io\/(?:embed\/)?([a-zA-Z0-9-]+)/);
+    if (m) return {
+      type: 'iframe',
+      embed: h + 'kinescope.io' + s + 'embed' + s + m[1] + '?autoplay=1',
+      host: 'Kinescope'
+    };
+    m = url.match(/vk(?:video\.ru|\.com)\/(?:video|clip)(-?\d+)_(\d+)/);
+    if (m) return {
+      type: 'iframe',
+      embed: h + 'vk.com' + s + 'video_ext.php?oid=' + m[1] + '&id=' + m[2] + '&autoplay=1',
+      host: 'VK Видео'
+    };
+    m = url.match(/rutube\.ru\/(?:video|shorts|play\/embed)\/([a-zA-Z0-9]+)/);
+    if (m) return {
+      type: 'iframe',
+      embed: h + 'rutube.ru' + s + 'play' + s + 'embed' + s + m[1] + '?autoplay=1',
+      host: 'Rutube'
+    };
+    return { type: 'video', src: url, host: 'MP4' };
+  }
+
+  const adminModal = document.getElementById('adminModal') || document.getElementById('adminOv');
+  const authOv = document.getElementById('scAuthOv');
+
+  function askPassword() {
+    if (!adminModal) return;
+    if (authed) { adminModal.classList.add('open'); return; }
+    const saved = getSavedHash();
+    document.getElementById('scAuthTitle').textContent = saved ? 'Вход в настройки' : 'Создайте пароль';
+    document.getElementById('scAuthLbl').textContent = saved ? 'Введите пароль администратора' : 'Придумайте пароль (минимум 4 символа)';
+    document.getElementById('scAuthInput').value = '';
+    authOv.classList.add('open');
+  }
+
+  if (adminModal) {
+    new MutationObserver(() => {
+      if (adminModal.classList.contains('open') && !authed) {
+        adminModal.classList.remove('open');
+        askPassword();
+      }
+    }).observe(adminModal, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  document.getElementById('scAuthClose').onclick = () => authOv.classList.remove('open');
+  document.getElementById('scAuthForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const val = document.getElementById('scAuthInput').value;
+    const h = await sha256(val);
+    const saved = getSavedHash();
+    if (!saved) {
+      if (val.length < 4) return alert('Минимум 4 символа');
+      localStorage.setItem(HASH_KEY, h);
+      document.getElementById('scSecHash').textContent = h;
+      authed = true; authOv.classList.remove('open'); adminModal.classList.add('open');
+    } else if (h === saved) {
+      authed = true; authOv.classList.remove('open'); adminModal.classList.add('open');
+    } else {
+      alert('Неверный пароль');
+    }
+  };
+
+  const form = adminModal ? adminModal.querySelector('form') : null;
+  let ratioSelect = null;
+  if (form) {
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    wrap.innerHTML = '<label>Формат видео</label><select id="scRatioSel"><option value="ratio-916">Вертикальное (9:16)</option><option value="ratio-169">Горизонтальное (16:9)</option></select>';
+    form.insertBefore(wrap, form.querySelector('button[type="submit"]'));
+    ratioSelect = document.getElementById('scRatioSel');
+
+    const urlInp = form.querySelector('input[type="url"], input[id*="Link"], input[id*="Url"]');
+    if (urlInp) {
+      urlInp.type = 'text';
+      urlInp.placeholder = 'YouTube, Shorts, Kinescope, VK Видео, Rutube или .mp4';
+    }
+
+    form.addEventListener('submit', () => {
+      const inputs = form.querySelectorAll('input[type="text"]');
+      const linkVal = inputs[1] ? inputs[1].value.trim() : '';
+      const nameVal = inputs[0] ? inputs[0].value.trim() : '';
+      if (linkVal) ratioMap[linkVal] = ratioSelect.value;
+      if (nameVal) ratioMap[nameVal] = ratioSelect.value;
+      localStorage.setItem(RATIO_KEY, JSON.stringify(ratioMap));
+    }, true);
+  }
+
+  const tOv = document.getElementById('scTheaterOv');
+  const tBox = document.getElementById('scTheaterBox');
+  function openTheater(parsed, ratioClass) {
+    tBox.className = ratioClass || 'ratio-916';
+    if (parsed.type === 'iframe') {
+      tBox.innerHTML = '<iframe src="' + parsed.embed + '" allow="autoplay;fullscreen;picture-in-picture;encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    } else if (parsed.src) {
+      tBox.innerHTML = '<video src="' + parsed.src + '" controls autoplay playsinline></video>';
+    }
+    tOv.classList.add('open');
+  }
+  function closeTheater() { tOv.classList.remove('open'); tBox.innerHTML = ''; }
+  document.getElementById('scTheaterClose').onclick = closeTheater;
+  tOv.onclick = (e) => { if (e.target === tOv) closeTheater(); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTheater(); });
+
+  const vertTrack = document.getElementById('videoTrack');
+  let horizShell = null, horizTrack = null;
+
+  function ensureHorizRow() {
+    if (horizTrack || !vertTrack) return;
+    const parentShell = vertTrack.closest('.carousel-shell');
+    if (!parentShell) return;
+    horizShell = parentShell.cloneNode(true);
+    horizShell.id = 'horizSection';
+    horizTrack = horizShell.querySelector('#videoTrack');
+    horizTrack.id = 'horizTrack';
+    horizTrack.innerHTML = '';
+    const prev = horizShell.querySelector('.arrow-prev');
+    const next = horizShell.querySelector('.arrow-next');
+    if (prev) prev.onclick = () => horizTrack.scrollBy({ left: -470, behavior: 'smooth' });
+    if (next) next.onclick = () => horizTrack.scrollBy({ left: 470, behavior: 'smooth' });
+    parentShell.parentNode.insertBefore(horizShell, parentShell.nextSibling);
+  }
+
+  function updateRowArrows(tr, shell) {
+    if (!tr || !shell) return;
+    const ov = tr.scrollWidth > tr.clientWidth + 4;
+    tr.classList.toggle('is-overflowing', ov);
+    shell.querySelectorAll('.carousel-arrow').forEach(b => b.classList.toggle('visible', ov));
+  }
+
+  function upgradeCards() {
+    if (!vertTrack) return;
+    ensureHorizRow();
+    if (horizTrack) horizTrack.innerHTML = '';
+
+    const rows = Array.from(document.querySelectorAll('.saved-row span, .admin-item span')).map(s => s.textContent.trim());
+    let cfgVideos = [];
+    try {
+      const saved = localStorage.getItem('studioCutCfgV29') || (document.getElementById('cfg') ? document.getElementById('cfg').textContent : '');
+      if (saved) cfgVideos = JSON.parse(saved).videos || [];
+    } catch (e) {}
+
+    const cards = Array.from(vertTrack.querySelectorAll('.reel-card'));
+    cards.forEach((card, i) => {
+      const vidData = cfgVideos[i] || {};
+      const vid = card.querySelector('video');
+      const rawSrc = vidData.url || (vid ? (vid.getAttribute('src') || '') : '');
+      const label = vidData.name || rows[i] || '';
+
+      const autoRatio = /\/shorts\/|\/clip/i.test(rawSrc) ? 'ratio-916' : 'ratio-169';
+      const rClass = ratioMap[rawSrc] || ratioMap[label] || vidData.ratio || autoRatio;
+
+      const parsed = parseVideoLink(rawSrc);
+      if (parsed.type === 'iframe') {
+        card.innerHTML = parsed.thumb
+          ? '<img src="' + parsed.thumb + '" alt="">'
+          : '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>';
+      } else if (vid) {
+        vid.removeAttribute('controls');
+        vid.muted = true;
+        if (rawSrc && !rawSrc.startsWith('blob:')) vid.src = rawSrc + '#t=0.1';
+      }
+
+      card.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openTheater(parsed, rClass);
+      };
+
+      if (rClass === 'ratio-169' && horizTrack) {
+        horizTrack.appendChild(card);
+      }
+    });
+
+    const vertShell = vertTrack.closest('.carousel-shell');
+    if (vertShell) vertShell.style.display = vertTrack.children.length ? '' : 'none';
+    if (horizShell) horizShell.style.display = horizTrack.children.length ? '' : 'none';
+
+    requestAnimationFrame(() => {
+      updateRowArrows(vertTrack, vertShell);
+      updateRowArrows(horizTrack, horizShell);
+    });
+  }
+
+  if (vertTrack) {
+    new MutationObserver(upgradeCards).observe(vertTrack, { childList: true });
+    window.addEventListener('resize', () => {
+      updateRowArrows(vertTrack, vertTrack.closest('.carousel-shell'));
+      updateRowArrows(horizTrack, horizShell);
+    });
     setTimeout(upgradeCards, 200);
   }
 })();
