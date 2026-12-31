@@ -732,7 +732,7 @@
     if (m) return {
       type: 'iframe',
       embed: h + clean('https://youtube.com') + s + 'embed' + s + m[1] + '?autoplay=1&rel=0',
-      thumb: h + clean('https://ytimg.com') + s + 'vi' + s + m[1] + s + 'hqdefault.jpg',
+      thumb: h + 'https://ytimg.com' + s + 'vi' + s + m[1] + s + 'hqdefault.jpg',
       host: 'YouTube'
     };
     m = url.match(/kinescope\.io\/(?:embed\/)?([a-zA-Z0-9-]+)/);
