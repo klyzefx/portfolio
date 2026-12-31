@@ -1071,67 +1071,68 @@ const track = document.getElementById('videoTrack');
     shell.querySelectorAll('.carousel-arrow').forEach(b => b.classList.toggle('visible', ov));
   }
 
+  let isUpgrading = false;
   function upgradeCards() {
-    if (!vertTrack) return;
-    ensureHorizRow();
-    if (horizTrack) horizTrack.innerHTML = '';
-
-    const rows = Array.from(document.querySelectorAll('.saved-row span, .admin-item span')).map(s => s.textContent.trim());
-    let cfgVideos = [];
+    if (!vertTrack || isUpgrading) return;
+    isUpgrading = true;
     try {
-      const saved = localStorage.getItem('studioCutCfgV29') || (document.getElementById('cfg') ? document.getElementById('cfg').textContent : '');
-      if (saved) cfgVideos = JSON.parse(saved).videos || [];
-    } catch (e) {}
+      ensureHorizRow();
+      if (horizTrack) horizTrack.innerHTML = '';
 
-    const cards = Array.from(vertTrack.querySelectorAll('.reel-card'));
-    cards.forEach((card, i) => {
-      const vidData = cfgVideos[i] || {};
-      const vid = card.querySelector('video');
-      const rawSrc = vidData.url || (vid ? (vid.getAttribute('src') || '') : '');
-      const label = vidData.name || rows[i] || '';
+      const rows = Array.from(document.querySelectorAll('.saved-row span, .admin-item span')).map(s => s.textContent.trim());
+      let cfgVideos = [];
+      try {
+        const saved = localStorage.getItem('studioCutCfgV29') || (document.getElementById('cfg') ? document.getElementById('cfg').textContent : '');
+        if (saved) cfgVideos = JSON.parse(saved).videos || [];
+      } catch (e) {}
 
-      const autoRatio = /\/shorts\/|\/clip/i.test(rawSrc) ? 'ratio-916' : 'ratio-169';
-      const rClass = ratioMap[rawSrc] || ratioMap[label] || vidData.ratio || autoRatio;
+      const cards = Array.from(vertTrack.querySelectorAll('.reel-card'));
+      cards.forEach((card, i) => {
+        const vidData = cfgVideos[i] || {};
+        const vid = card.querySelector('video');
+        const rawSrc = vidData.url || (vid ? (vid.getAttribute('src') || '') : '');
+        const label = vidData.name || rows[i] || '';
 
-      const parsed = parseVideoLink(rawSrc);
-      if (parsed.type === 'iframe') {
-        card.innerHTML = parsed.thumb
-          ? '<img src="' + parsed.thumb + '" alt="">'
-          : '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>';
-      } else if (vid) {
-        vid.removeAttribute('controls');
-        vid.muted = true;
-        if (rawSrc && !rawSrc.startsWith('blob:')) vid.src = rawSrc + '#t=0.1';
-      }
+        const autoRatio = /\/shorts\/|\/clip/i.test(rawSrc) ? 'ratio-916' : 'ratio-169';
+        const rClass = ratioMap[rawSrc] || ratioMap[label] || vidData.ratio || autoRatio;
 
-      card.onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openTheater(parsed, rClass);
-      };
+        const parsed = parseVideoLink(rawSrc);
+        if (parsed.type === 'iframe') {
+          card.innerHTML = parsed.thumb
+            ? '<img src="' + parsed.thumb + '" alt="" onerror="this.style.display=\'none\'">'
+            : '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>';
+        } else if (vid) {
+          vid.removeAttribute('controls');
+          vid.muted = true;
+          if (rawSrc && !rawSrc.startsWith('blob:')) vid.src = rawSrc + '#t=0.1';
+        }
 
-      if (rClass === 'ratio-169' && horizTrack) {
-        horizTrack.appendChild(card);
-      }
-    });
+        card.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openTheater(parsed, rClass);
+        };
 
-    const vertShell = vertTrack.closest('.carousel-shell');
-    if (vertShell) vertShell.style.display = vertTrack.children.length ? '' : 'none';
-    if (horizShell) horizShell.style.display = horizTrack.children.length ? '' : 'none';
+        if (rClass === 'ratio-169' && horizTrack) {
+          horizTrack.appendChild(card);
+        }
+      });
 
-    requestAnimationFrame(() => {
-      updateRowArrows(vertTrack, vertShell);
-      updateRowArrows(horizTrack, horizShell);
-    });
-  }
+      const worksSec = document.getElementById('worksSec');
+      const hasAny = (vertTrack.children.length + (horizTrack ? horizTrack.children.length : 0)) > 0;
+      if (worksSec) worksSec.classList.toggle('hidden', !hasAny);
 
-  if (vertTrack) {
-    new MutationObserver(upgradeCards).observe(vertTrack, { childList: true });
-    window.addEventListener('resize', () => {
-      updateRowArrows(vertTrack, vertTrack.closest('.carousel-shell'));
-      updateRowArrows(horizTrack, horizShell);
-    });
-    setTimeout(upgradeCards, 200);
+      const vertShell = vertTrack.closest('.carousel-shell');
+      if (vertShell) vertShell.style.display = vertTrack.children.length ? '' : 'none';
+      if (horizShell) horizShell.style.display = (horizTrack && horizTrack.children.length) ? '' : 'none';
+
+      requestAnimationFrame(() => {
+        updateRowArrows(vertTrack, vertShell);
+        updateRowArrows(horizTrack, horizShell);
+      });
+    } finally {
+      setTimeout(() => { isUpgrading = false; }, 50);
+    }
   }
 })();
 </script>
