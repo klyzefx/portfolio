@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STUDIO CUT — Монтаж Reels</title>
+<style>
+  :root {
+    --bg: #05070c;
+    --surface: #0b0f18;
+    --surface-2: #0f1522;
+    --accent: #3b82f6;
+    --accent-bright: #60a5fa;
+    --accent-deep: #1d4ed8;
+    --border: rgba(59, 130, 246, 0.16);
+    --border-bright: rgba(96, 165, 250, 0.36);
+    --glow: rgba(59, 130, 246, 0.42);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    --font-display: Impact, "Arial Narrow", "Helvetica Neue Condensed Bold", var(--font-ui);
+    --font-script: "Brush Script MT", "Segoe Script", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-ui); }
+  html { scroll-behavior: smooth; background: var(--bg); color: var(--text); }
+
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, rgba(59, 130, 246, 0.022) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(59, 130, 246, 0.022) 1px, transparent 1px);
+    background-size: 56px 56px;
+    overflow-x: hidden;
+    line-height: 1.5;
+    position: relative;
+  }
+
+  .ambient-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .ambient-stars {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 8% 14%, rgba(191, 219, 254, 0.55), transparent),
+      radial-gradient(1px 1px at 18% 42%, rgba(96, 165, 250, 0.45), transparent),
+      radial-gradient(2px 2px at 27% 22%, rgba(255, 255, 255, 0.40), transparent),
+      radial-gradient(1.2px 1.2px at 36% 68%, rgba(147, 197, 253, 0.42), transparent),
+      radial-gradient(1.8px 1.8px at 48% 12%, rgba(191, 219, 254, 0.50), transparent),
+      radial-gradient(1px 1px at 56% 54%, rgba(96, 165, 250, 0.38), transparent),
+      radial-gradient(1.6px 1.6px at 67% 31%, rgba(255, 255, 255, 0.45), transparent),
+      radial-gradient(1.2px 1.2px at 76% 76%, rgba(147, 197, 253, 0.40), transparent),
+      radial-gradient(2px 2px at 86% 19%, rgba(191, 219, 254, 0.48), transparent),
+      radial-gradient(1px 1px at 92% 62%, rgba(96, 165, 250, 0.42), transparent);
+    background-size: 680px 540px;
+    opacity: 0.85;
+  }
+  .ambient-bokeh { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.44; }
+  .bokeh-1 { top: -100px; left: -100px; width: 520px; height: 520px; background: radial-gradient(circle, rgba(29, 78, 216, 0.55) 0%, rgba(5, 7, 12, 0) 72%); }
+  .bokeh-2 { top: 380px; right: -140px; width: 600px; height: 600px; background: radial-gradient(circle, rgba(59, 130, 246, 0.38) 0%, rgba(5, 7, 12, 0) 72%); }
+  .bokeh-3 { top: 760px; left: 8%; width: 560px; height: 560px; background: radial-gradient(circle, rgba(30, 58, 138, 0.50) 0%, rgba(5, 7, 12, 0) 74%); }
+  .bokeh-4 { bottom: 140px; left: 28%; width: 540px; height: 540px; background: radial-gradient(circle, rgba(29, 78, 216, 0.42) 0%, rgba(5, 7, 12, 0) 74%); }
+
+  header, section, footer, .section-bridge { position: relative; z-index: 1; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  header {
+    position: fixed; top: 0; left: 0; width: 100%; height: 72px; z-index: 200;
+    background: linear-gradient(180deg, rgba(5, 7, 12, 0.92) 0%, rgba(8, 12, 22, 0.80) 100%);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid transparent;
+    border-image: linear-gradient(90deg, rgba(59, 130, 246, 0.06), rgba(96, 165, 250, 0.42), rgba(59, 130, 246, 0.06)) 1;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .header-inner { max-width: 1280px; height: 100%; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 11px; cursor: pointer; user-select: none; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent-deep)); border: 1px solid rgba(96, 165, 250, 0.42); display: grid; place-items: center; box-shadow: 0 0 18px var(--glow); }
+  .brand-mark svg { width: 15px; height: 15px; fill: #fff; }
+  .brand-name { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.08em; background: linear-gradient(90deg, #ffffff 0%, var(--accent-bright) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 12px var(--glow)); }
+  .socials-mini { display: flex; align-items: center; gap: 10px; }
+  .socials-mini a { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: rgba(9, 13, 22, 0.72); display: grid; place-items: center; color: var(--accent-bright); transition: 0.2s; }
+  .socials-mini a:hover { border-color: var(--accent-bright); background: rgba(59, 130, 246, 0.28); color: #fff; transform: translateY(-1px); box-shadow: 0 4px 16px var(--glow); }
+  .socials-mini svg { width: 17px; height: 17px; fill: currentColor; }
+
+  .hero { position: relative; padding: 196px 0 116px; overflow: hidden; }
+  .hero-backdrop { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .hero-backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(5, 7, 12, 0.72) 100%); }
+  .hero-bg-word {
+    position: absolute; top: 106px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-display); font-size: clamp(7.5rem, 21vw, 19rem);
+    font-weight: 900; letter-spacing: 0.04em; line-height: 0.84;
+    background: linear-gradient(180deg, rgba(59, 130, 246, 0.14) 0%, rgba(15, 23, 42, 0.02) 88%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1px rgba(96, 165, 250, 0.10);
+    user-select: none; white-space: nowrap;
+  }
+  .hero-sphere {
+    position: absolute; top: 108px; right: 15%;
+    width: clamp(270px, 29vw, 410px); height: clamp(270px, 29vw, 410px); border-radius: 50%;
+    background: radial-gradient(circle at 28% 24%, rgba(96, 165, 250, 0.65) 0%, var(--accent) 24%, var(--accent-deep) 56%, #070d1f 88%, #040711 100%);
+    box-shadow: 0 0 110px rgba(59, 130, 246, 0.34), inset -28px -28px 65px rgba(2, 4, 12, 0.92), inset 10px 10px 28px rgba(96, 165, 250, 0.32);
+  }
+  .hero-ring {
+    position: absolute; top: 88px; right: 12.5%;
+    width: clamp(320px, 34vw, 480px); height: clamp(320px, 34vw, 480px); border-radius: 50%;
+    border: 1px solid rgba(96, 165, 250, 0.18); transform: rotate(-18deg) scaleY(0.72);
+  }
+  .hero-inner { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+  .hero-left { max-width: 560px; }
+  .hero-script {
+    font-family: var(--font-script); font-style: italic; font-size: clamp(1.38rem, 2.25vw, 1.9rem);
+    color: var(--accent-bright); margin-bottom: 10px; display: inline-block;
+    transform-origin: left bottom; transform: rotate(-4.5deg);
+    text-shadow: 0 0 22px rgba(59, 130, 246, 0.78), 0 2px 10px rgba(29, 78, 216, 0.6);
+  }
+  .hero-title { font-family: var(--font-display); font-size: clamp(3.4rem, 6.8vw, 5.6rem); font-weight: 900; line-height: 0.93; letter-spacing: 0.015em; text-transform: uppercase; margin-bottom: 20px; color: var(--text); }
+  .hero-title span { display: block; background: linear-gradient(90deg, var(--accent-bright) 0%, var(--accent) 55%, var(--accent-deep) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 24px rgba(59, 130, 246, 0.5)); }
+  .hero-sub { color: #cbd5e1; font-size: 0.98rem; line-height: 1.58; max-width: 465px; }
+
+  .hero-plaque {
+    background: linear-gradient(160deg, rgba(13, 19, 33, 0.86) 0%, rgba(7, 10, 18, 0.92) 100%);
+    border: 1px solid var(--border-bright); border-radius: 18px; padding: 24px 28px;
+    backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(96, 165, 250, 0.25);
+    min-width: 310px;
+  }
+  .plaque-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .plaque-list li { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; font-weight: 500; color: #f1f5f9; }
+  .plaque-list li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-bright); box-shadow: 0 0 12px var(--accent); flex-shrink: 0; }
+
+  .section-bridge { position: relative; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .section-bridge::before { content: ""; width: 100%; height: 1px; background: linear-gradient(90deg, transparent 0%, rgba(59, 130, 246, 0.18) 25%, var(--accent-bright) 50%, rgba(59, 130, 246, 0.18) 75%, transparent 100%); }
+
+  /* Видеолента */
+  .showcase { padding: 44px 0 76px; }
+  .showcase.is-hidden { display: none; }
+  .carousel-shell { position: relative; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+  .video-track { display: flex; gap: 24px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; padding: 12px 4px 20px; justify-content: center; }
+  .video-track.is-overflowing { justify-content: flex-start; }
+  .video-track::-webkit-scrollbar { display: none; }
+
+  .reel-card { flex: 0 0 272px; aspect-ratio: 9 / 16; background: #070a11; border-radius: 22px; border: 1px solid var(--border-bright); overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); transition: 0.25s; }
+  .reel-card:hover { transform: translateY(-4px); border-color: var(--accent-bright); }
+  .reel-card video { width: 100%; height: 100%; object-fit: contain; background: #04060a; display: block; }
+
+  .carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(11, 16, 28, 0.9); border: 1px solid var(--border-bright); color: #fff; display: none; place-items: center; cursor: pointer; z-index: 10; }
+  .carousel-arrow.visible { display: grid; }
+  .carousel-arrow:hover { background: var(--accent); }
+  .arrow-prev { left: 8px; }
+  .arrow-next { right: 8px; }
+
+  /* 3 карточки */
+  .conditions { padding: 48px 0 88px; }
+  .conditions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .cond-card { background: linear-gradient(180deg, rgba(16, 22, 36, 0.85) 0%, rgba(10, 14, 24, 0.92) 100%); border: 1px solid var(--border); border-radius: 20px; padding: 30px 26px; position: relative; overflow: hidden; transition: 0.25s; }
+  .cond-card::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-bright), transparent); }
+  .cond-card:hover { border-color: var(--border-bright); transform: translateY(-3px); }
+  .cond-num { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; color: var(--accent-bright); margin-bottom: 14px; display: inline-block; padding: 5px 11px; border-radius: 6px; background: rgba(59, 130, 246, 0.16); border: 1px solid var(--border-bright); }
+  .cond-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; }
+  .cond-card p { font-size: 0.92rem; color: var(--muted); }
+
+  /* Низ */
+  .footer-zone { position: relative; margin-top: 24px; padding: 84px 0 64px; text-align: center; background: linear-gradient(180deg, rgba(8, 12, 22, 0.94) 0%, #030509 100%); border-top: 1px solid var(--border-bright); }
+  .footer-zone::before { content: ""; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); width: min(560px, 80%); height: 2px; background: linear-gradient(90deg, transparent, var(--accent-bright), transparent); box-shadow: 0 0 24px var(--accent); }
+  .footer-cta { font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4.7rem); letter-spacing: 0.03em; line-height: 1; margin-bottom: 30px; background: linear-gradient(180deg, #ffffff 25%, var(--accent-bright) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 24px var(--glow)); }
+  .footer-socials { display: flex; justify-content: center; gap: 16px; margin-bottom: 34px; }
+  .footer-socials a { width: 52px; height: 52px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border-bright); display: grid; place-items: center; color: #fff; transition: 0.22s; }
+  .footer-socials a:hover { background: linear-gradient(135deg, var(--accent), var(--accent-deep)); border-color: var(--accent-bright); transform: translateY(-3px); }
+  .footer-socials svg { width: 22px; height: 22px; fill: currentColor; }
+  .copyright { font-size: 0.8rem; letter-spacing: 0.08em; color: rgba(148, 163, 184, 0.55); }
+
+  /* Секретная панель управления */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(3, 5, 9, 0.88); backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; z-index: 500; padding: 18px; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: var(--surface); border: 1px solid var(--border-bright); border-radius: 20px; width: 100%; max-width: 560px; padding: 24px; max-height: 90vh; overflow-y: auto; }
+  .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 1.6rem; cursor: pointer; line-height: 1; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  .tab-btn { background: var(--bg); border: 1px solid var(--border); color: var(--muted); padding: 8px 14px; border-radius: 9px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent-bright); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field textarea { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border-bright); background: var(--bg); color: #fff; font-size: 0.88rem; }
+  .field textarea { resize: vertical; min-height: 62px; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-deep)); color: #fff; padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; border: 1px solid rgba(96, 165, 250, 0.42); cursor: pointer; width: 100%; }
+  .btn-export { background: rgba(59, 130, 246, 0.14); color: var(--accent-bright); border: 1px solid var(--border-bright); padding: 11px 16px; border-radius: 10px; font-weight: 600; font-size: 0.86rem; cursor: pointer; width: 100%; margin-top: 14px; }
+  .saved-list { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .saved-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg); border-radius: 8px; margin-bottom: 8px; font-size: 0.84rem; }
+  .btn-del { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); padding: 4px 9px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; }
+
+  @media (max-width: 900px) {
+    .hero-inner { flex-direction: column; align-items: flex-start; }
+    .hero-plaque { width: 100%; }
+    .hero-sphere { right: -60px; opacity: 0.55; }
+    .hero-ring { display: none; }
+    .conditions-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient-canvas" aria-hidden="true">
+  <div class="ambient-stars"></div>
+  <div class="ambient-bokeh bokeh-1"></div>
+  <div class="ambient-bokeh bokeh-2"></div>
+  <div class="ambient-bokeh bokeh-3"></div>
+  <div class="ambient-bokeh bokeh-4"></div>
+</div>
+
+<header id="siteHeader">
+  <div class="header-inner">
+    <div class="brand" id="secretTrigger" title="Нажмите 5 раз для настройки сайта">
+      <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+      <span class="brand-name" data-bind="brandName">STUDIO CUT</span>
+    </div>
+    <div class="socials-mini" id="headerSocials"></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-backdrop">
+    <div class="hero-bg-word" data-bind="bgWord">PORTFOLIO</div>
+    <div class="hero-ring"></div>
+    <div class="hero-sphere"></div>
+  </div>
+
+  <div class="container hero-inner">
+    <div class="hero-left">
+      <span class="hero-script" data-bind="heroScript">Монтаж, который досматривают</span>
+      <h1 class="hero-title"><b data-bind="heroTitleTop" style="font-weight:900;">МОНТАЖ</b> <span data-bind="heroTitleAccent">REELS</span></h1>
+      <p class="hero-sub" data-bind="heroSub">Создаю динамичные Reels, Shorts и TikTok для экспертов и брендов. Чистый звук, точный ритм и визуальные акценты без перегруза.</p>
+    </div>
+
+    <div class="hero-plaque">
+      <ul class="plaque-list">
+        <li data-bind="plaque1">Готовый ролик за 1–2 дня</li>
+        <li data-bind="plaque2">Единый формат для Reels, Shorts и TikTok</li>
+        <li data-bind="plaque3">2 круга правок уже включены</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="section-bridge" id="worksBridge"></div>
+
+<section class="showcase" id="works">
+  <div class="carousel-shell">
+    <button class="carousel-arrow arrow-prev" id="prevBtn" aria-label="Назад"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="video-track" id="videoTrack"></div>
+    <button class="carousel-arrow arrow-next" id="nextBtn" aria-label="Вперёд"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg></button>
+  </div>
+</section>
+
+<section class="conditions" id="conditions">
+  <div class="container conditions-grid">
+    <div class="cond-card">
+      <span class="cond-num" data-bind="c1Tag">01 / ОТБОР И РИТМ</span>
+      <h3 data-bind="c1Title">Черновой монтаж и темп</h3>
+      <p data-bind="c1Text">Разбираю исходники, вырезаю паузы и заминки, выстраиваю динамичный темп и логику удержания с первых секунд.</p>
+    </div>
+    <div class="cond-card">
+      <span class="cond-num" data-bind="c2Tag">02 / СБОРКА КАДРА</span>
+      <h3 data-bind="c2Title">Динамика, графика и звук</h3>
+      <p data-bind="c2Text">Выстраиваю динамичную склейку с акцентами, добавляю анимированные субтитры, инфографику и саунд-дизайн.</p>
+    </div>
+    <div class="cond-card">
+      <span class="cond-num" data-bind="c3Tag">03 / ФИНАЛ И СДАЧА</span>
+      <h3 data-bind="c3Title">Правки и готовый ролик</h3>
+      <p data-bind="c3Text">Отправляю ролик на проверку, вношу ваши правки по тайм-кодам и отдаю готовый файл под публикацию без потери качества.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer-zone" id="contacts">
+  <div class="container">
+    <div class="footer-cta" data-bind="footerCta">ДАВАЙТЕ РАБОТАТЬ</div>
+    <div class="footer-socials" id="footerSocials"></div>
+    <div class="copyright" data-bind="footerCopy">STUDIO CUT • VERTICAL PRODUCTION</div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="adminModal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3>Управление сайтом</h3>
+      <button class="modal-close" id="closeAdmin">&times;</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabVideos">Видео</button>
+      <button class="tab-btn" data-tab="tabLinks">Ссылки и бренд</button>
+      <button class="tab-btn" data-tab="tabTexts">Тексты</button>
+    </div>
+
+    <!-- Вкладка 1: Видео -->
+    <div class="tab-panel active" id="tabVideos">
+      <form id="uploadForm">
+        <div class="field"><label>Название для себя (на сайте не показывается)</label><input type="text" id="vidLabel" placeholder="Ролик #1" required></div>
+        <div class="field"><label>Прямая ссылка на .mp4 (сохраняется при выгрузке файла)</label><input type="url" id="vidLink" placeholder="https://.../video.mp4"></div>
+        <div class="field"><label>Или загрузить файл с компьютера (локально в браузере)</label><input type="file" id="vidFile" accept="video/mp4,video/webm,video/quicktime"></div>
+        <button type="submit" class="btn-primary">Добавить видео</button>
+      </form>
+      <div class="saved-list" id="savedList"></div>
+    </div>
+
+    <!-- Вкладка 2: Ссылки и бренд -->
+    <div class="tab-panel" id="tabLinks">
+      <form id="linksForm">
+        <div class="field"><label>Название студии / ник в шапке</label><input type="text" id="cfgBrandName"></div>
+        <div class="field"><label>Подпись в самом низу</label><input type="text" id="cfgFooterCopy"></div>
+        <div class="field"><label>Telegram (оставьте пустым, чтобы скрыть иконку)</label><input type="url" id="cfgTg" placeholder="https://t.me/username"></div>
+        <div class="field"><label>ВКонтакте (оставьте пустым, чтобы скрыть иконку)</label><input type="url" id="cfgVk" placeholder="https://vk.com/id"></div>
+        <div class="field"><label>Instagram (оставьте пустым, чтобы скрыть иконку)</label><input type="url" id="cfgIg" placeholder="https://instagram.com/username"></div>
+        <div class="field"><label>YouTube (оставьте пустым, чтобы скрыть иконку)</label><input type="url" id="cfgYt" placeholder="https://youtube.com/@channel"></div>
+        <button type="submit" class="btn-primary">Сохранить бренд и ссылки</button>
+      </form>
+    </div>
+
+    <!-- Вкладка 3: Тексты -->
+    <div class="tab-panel" id="tabTexts">
+      <form id="textsForm">
+        <div class="field"><label>Фоновое слово за шаром</label><input type="text" id="cfgBgWord"></div>
+        <div class="field"><label>Фраза под углом</label><input type="text" id="cfgHeroScript"></div>
+        <div class="field"><label>Заголовок (верхняя строка)</label><input type="text" id="cfgHeroTitleTop"></div>
+        <div class="field"><label>Заголовок (яркое слово)</label><input type="text" id="cfgHeroTitleAccent"></div>
+        <div class="field"><label>Описание под заголовком</label><textarea id="cfgHeroSub"></textarea></div>
+        <div class="field"><label>Плашка: пункт 1</label><input type="text" id="cfgPlaque1"></div>
+        <div class="field"><label>Плашка: пункт 2</label><input type="text" id="cfgPlaque2"></div>
+        <div class="field"><label>Плашка: пункт 3</label><input type="text" id="cfgPlaque3"></div>
+        <div class="field"><label>Карточка 1: метка / заголовок / текст</label>
+          <input type="text" id="cfgC1Tag" style="margin-bottom:6px;">
+          <input type="text" id="cfgC1Title" style="margin-bottom:6px;">
+          <textarea id="cfgC1Text"></textarea>
+        </div>
+        <div class="field"><label>Карточка 2: метка / заголовок / текст</label>
+          <input type="text" id="cfgC2Tag" style="margin-bottom:6px;">
+          <input type="text" id="cfgC2Title" style="margin-bottom:6px;">
+          <textarea id="cfgC2Text"></textarea>
+        </div>
+        <div class="field"><label>Карточка 3: метка / заголовок / текст</label>
+          <input type="text" id="cfgC3Tag" style="margin-bottom:6px;">
+          <input type="text" id="cfgC3Title" style="margin-bottom:6px;">
+          <textarea id="cfgC3Text"></textarea>
+        </div>
+        <div class="field"><label>Финальный заголовок внизу</label><input type="text" id="cfgFooterCta"></div>
+        <button type="submit" class="btn-primary">Сохранить тексты</button>
+      </form>
+    </div>
+
+    <button type="button" class="btn-export" id="exportHtmlBtn">Скачать готовый index.html со всеми правками</button>
+  </div>
+</div>
+
+<script id="siteConfigScript">
+  window.DEFAULT_CONFIG = {
+    brandName: "STUDIO CUT",
+    footerCopy: "STUDIO CUT • VERTICAL PRODUCTION",
+    tg: "https://t.me/your_username",
+    vk: "https://vk.com/your_id",
+    ig: "https://instagram.com/your_username",
+    yt: "https://youtube.com/@your_channel",
+    bgWord: "PORTFOLIO",
+    heroScript: "Монтаж, который досматривают",
+    heroTitleTop: "МОНТАЖ",
+    heroTitleAccent: "REELS",
+    heroSub: "Создаю динамичные Reels, Shorts и TikTok для экспертов и брендов. Чистый звук, точный ритм и визуальные акценты без перегруза.",
+    plaque1: "Готовый ролик за 1–2 дня",
+    plaque2: "Единый формат для Reels, Shorts и TikTok",
+    plaque3: "2 круга правок уже включены",
+    c1Tag: "01 / ОТБОР И РИТМ",
+    c1Title: "Черновой монтаж и темп",
+    c1Text: "Разбираю исходники, вырезаю паузы и заминки, выстраиваю динамичный темп и логику удержания с первых секунд.",
+    c2Tag: "02 / СБОРКА КАДРА",
+    c2Title: "Динамика, графика и звук",
+    c2Text: "Выстраиваю динамичную склейку с акцентами, добавляю анимированные субтитры, инфографику и саунд-дизайн.",
+    c3Tag: "03 / ФИНАЛ И СДАЧА",
+    c3Title: "Правки и готовый ролик",
+    c3Text: "Отправляю ролик на проверку, вношу ваши правки по тайм-кодам и отдаю готовый файл под публикацию без потери качества.",
+    footerCta: "ДАВАЙТЕ РАБОТАТЬ",
+    presetVideos: []
+  };
+</script>
+
+<script>
+  const STORAGE_KEY = 'StudioCutSiteConfig_v29';
+  let config = Object.assign({}, window.DEFAULT_CONFIG, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+
+  const SOCIAL_ICONS = {
+    tg: { label: 'Telegram', svg: '<svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>' },
+    vk: { label: 'VK', svg: '<svg viewBox="0 0 24 24"><path d="M15.07 2H8.93C3.33 2 2 3.33 2 8.93v6.14C2 20.67 3.33 22 8.93 22h6.14c5.6 0 6.93-1.33 6.93-6.93V8.93C22 3.33 20.67 2 15.07 2zm3.08 14.27h-1.46c-.55 0-.72-.44-1.71-1.44-.86-.84-1.24-.95-1.46-.95-.3 0-.38.08-.38.49v1.31c0 .35-.11.56-1.04.56-1.53 0-3.23-.93-4.43-2.66-1.8-2.53-2.29-4.43-2.29-4.82 0-.21.08-.41.49-.41h1.46c.37 0 .51.17.65.56.71 2.06 1.91 3.86 2.4 3.86.18 0 .27-.08.27-.55v-2.14c-.06-.99-.58-1.08-.58-1.43 0-.17.14-.34.37-.34h2.29c.31 0 .42.17.42.53v2.89c0 .31.14.42.23.42.18 0 .34-.11.68-.45 1.05-1.18 1.8-3 1.8-3 .1-.21.27-.41.64-.41h1.46c.44 0 .53.22.44.53-.18.84-1.95 3.34-1.95 3.34-.15.25-.21.36 0 .64.15.21.66.65 1 1.04.62.71 1.1 1.3 1.23 1.71.13.41-.08.62-.49.62z"/></svg>' },
+    ig: { label: 'Instagram', svg: '<svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>' },
+    yt: { label: 'YouTube', svg: '<svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>' }
+  };
+
+  function applyConfig() {
+    document.querySelectorAll('[data-bind]').forEach((el) => {
+      const key = el.dataset.bind;
+      if (config[key] !== undefined) el.textContent = config[key];
+    });
+    document.title = `${config.brandName} — ${config.heroTitleTop} ${config.heroTitleAccent}`;
+
+    const hSoc = document.getElementById('headerSocials');
+    const fSoc = document.getElementById('footerSocials');
+    hSoc.innerHTML = '';
+    fSoc.innerHTML = '';
+
+    ['tg', 'vk', 'ig', 'yt'].forEach((k) => {
+      const url = (config[k] || '').trim();
+      if (!url) return;
+      const item = SOCIAL_ICONS[k];
+      hSoc.innerHTML += `<a href="${url}" target="_blank" rel="noopener" aria-label="${item.label}">${item.svg}</a>`;
+      fSoc.innerHTML += `<a href="${url}" target="_blank" rel="noopener" aria-label="${item.label}">${item.svg}</a>`;
+    });
+
+    fSoc.style.display = fSoc.children.length ? 'flex' : 'none';
+  }
+
+  function fillAdminInputs() {
+    document.getElementById('cfgBrandName').value = config.brandName || '';
+    document.getElementById('cfgFooterCopy').value = config.footerCopy || '';
+    document.getElementById('cfgTg').value = config.tg || '';
+    document.getElementById('cfgVk').value = config.vk || '';
+    document.getElementById('cfgIg').value = config.ig || '';
+    document.getElementById('cfgYt').value = config.yt || '';
+
+    document.getElementById('cfgBgWord').value = config.bgWord || '';
+    document.getElementById('cfgHeroScript').value = config.heroScript || '';
+    document.getElementById('cfgHeroTitleTop').value = config.heroTitleTop || '';
+    document.getElementById('cfgHeroTitleAccent').value = config.heroTitleAccent || '';
+    document.getElementById('cfgHeroSub').value = config.heroSub || '';
+    document.getElementById('cfgPlaque1').value = config.plaque1 || '';
+    document.getElementById('cfgPlaque2').value = config.plaque2 || '';
+    document.getElementById('cfgPlaque3').value = config.plaque3 || '';
+    document.getElementById('cfgC1Tag').value = config.c1Tag || '';
+    document.getElementById('cfgC1Title').value = config.c1Title || '';
+    document.getElementById('cfgC1Text').value = config.c1Text || '';
+    document.getElementById('cfgC2Tag').value = config.c2Tag || '';
+    document.getElementById('cfgC2Title').value = config.c2Title || '';
+    document.getElementById('cfgC2Text').value = config.c2Text || '';
+    document.getElementById('cfgC3Tag').value = config.c3Tag || '';
+    document.getElementById('cfgC3Title').value = config.c3Title || '';
+    document.getElementById('cfgC3Text').value = config.c3Text || '';
+    document.getElementById('cfgFooterCta').value = config.footerCta || '';
+  }
+
+  function saveConfig() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    applyConfig();
+  }
+
+  // Двухшаговое скрытие шапки
+  const header = document.getElementById('siteHeader');
+  let lastScrollY = window.scrollY;
+  let hideProgress = 0;
+  window.addEventListener('scroll', () => {
+    const currentY = window.scrollY;
+    const delta = currentY - lastScrollY;
+    lastScrollY = currentY;
+    hideProgress = currentY <= 10 ? 0 : Math.min(1, Math.max(0, hideProgress + delta / 160));
+    header.style.transform = `translateY(-${hideProgress * 100}%)`;
+  }, { passive: true });
+
+  // IndexedDB для видео
+  let db;
+  const openReq = indexedDB.open('StudioCutReelsV29', 1);
+  openReq.onupgradeneeded = (e) => {
+    db = e.target.result;
+    if (!db.objectStoreNames.contains('reels')) db.createObjectStore('reels', { keyPath: 'id' });
+  };
+  openReq.onsuccess = (e) => { db = e.target.result; renderReels(); };
+
+  function fetchDbReels() {
+    return new Promise((resolve) => {
+      if (!db) return resolve([]);
+      const req = db.transaction('reels', 'readonly').objectStore('reels').getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  }
+
+  const worksSection = document.getElementById('works');
+  const worksBridge = document.getElementById('worksBridge');
+  const track = document.getElementById('videoTrack');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function updateCarouselControls() {
+    const overflowing = track.scrollWidth > track.clientWidth + 4;
+    track.classList.toggle('is-overflowing', overflowing);
+    prevBtn.classList.toggle('visible', overflowing);
+    nextBtn.classList.toggle('visible', overflowing);
+  }
+
+  prevBtn.addEventListener('click', () => track.scrollBy({ left: -300, behavior: 'smooth' }));
+  nextBtn.addEventListener('click', () => track.scrollBy({ left: 300, behavior: 'smooth' }));
+  window.addEventListener('resize', updateCarouselControls);
+
+  async function renderReels() {
+    const dbReels = await fetchDbReels();
+    const presetReels = Array.isArray(config.presetVideos) ? config.presetVideos : [];
+    const allReels = [...presetReels, ...dbReels];
+
+    const list = document.getElementById('savedList');
+    track.innerHTML = '';
+    list.innerHTML = '';
+
+    // Если видео нет — аккуратно скрываем пустую ленту, карточки стадий работы плавно поднимаются выше
+    if (allReels.length === 0) {
+      worksSection.classList.add('is-hidden');
+      worksBridge.style.marginBottom = '12px';
+      list.innerHTML = '<p style="font-size:0.82rem; color:var(--muted);">Видео пока не добавлены — секция скрыта для клиентов.</p>';
+      return;
+    }
+
+    worksSection.classList.remove('is-hidden');
+    worksBridge.style.marginBottom = '0';
+
+    allReels.forEach((item, idx) => {
+      const src = item.blob ? URL.createObjectURL(item.blob) : item.src;
+      const card = document.createElement('div');
+      card.className = 'reel-card';
+      card.innerHTML = `<video src="${src}" controls playsinline preload="metadata"></video>`;
+      track.appendChild(card);
+
+      const row = document.createElement('div');
+      row.className = 'saved-row';
+      const isPreset = !item.blob && idx < presetReels.length;
+      row.innerHTML = `<span>${item.label}</span><button class="btn-del" data-type="${isPreset ? 'preset' : 'db'}" data-id="${item.id}" data-idx="${idx}">Удалить</button>`;
+      list.appendChild(row);
+    });
+
+    const videos = track.querySelectorAll('video');
+    videos.forEach((v) => v.addEventListener('play', () => videos.forEach((o) => { if (o !== v) o.pause(); })));
+
+    list.querySelectorAll('.btn-del').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.type === 'preset') {
+          config.presetVideos.splice(Number(btn.dataset.idx), 1);
+          saveConfig();
+          renderReels();
+        } else {
+          const tx = db.transaction('reels', 'readwrite');
+          tx.objectStore('reels').delete(btn.dataset.id);
+          tx.oncomplete = () => renderReels();
+        }
+      });
+    });
+
+    requestAnimationFrame(updateCarouselControls);
+  }
+
+  // Секретный вход и вкладки
+  const adminModal = document.getElementById('adminModal');
+  let clicks = 0, timer;
+  document.getElementById('secretTrigger').addEventListener('click', () => {
+    clicks++; clearTimeout(timer);
+    timer = setTimeout(() => { clicks = 0; }, 1400);
+    if (clicks >= 5) { clicks = 0; fillAdminInputs(); adminModal.classList.add('open'); }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.code === 'KeyL') { fillAdminInputs(); adminModal.classList.add('open'); }
+  });
+
+  document.getElementById('closeAdmin').addEventListener('click', () => adminModal.classList.remove('open'));
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  document.getElementById('uploadForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const label = document.getElementById('vidLabel').value.trim();
+    const src = document.getElementById('vidLink').value.trim();
+    const file = document.getElementById('vidFile').files[0];
+    if (!src && !file) return alert('Укажите ссылку на MP4 или выберите файл.');
+
+    if (src && !file) {
+      config.presetVideos = config.presetVideos || [];
+      config.presetVideos.push({ id: 'preset-' + Date.now(), label, src });
+      saveConfig();
+      document.getElementById('uploadForm').reset();
+      renderReels();
+    } else {
+      const tx = db.transaction('reels', 'readwrite');
+      tx.objectStore('reels').add({ id: 'reel-' + Date.now(), label, src, blob: file });
+      tx.oncomplete = () => { document.getElementById('uploadForm').reset(); renderReels(); };
+    }
+  });
+
+  document.getElementById('linksForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    config.brandName = document.getElementById('cfgBrandName').value.trim() || 'STUDIO CUT';
+    config.footerCopy = document.getElementById('cfgFooterCopy').value.trim();
+    config.tg = document.getElementById('cfgTg').value.trim();
+    config.vk = document.getElementById('cfgVk').value.trim();
+    config.ig = document.getElementById('cfgIg').value.trim();
+    config.yt = document.getElementById('cfgYt').value.trim();
+    saveConfig();
+    alert('Бренд и ссылки сохранены!');
+  });
+
+  document.getElementById('textsForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    config.bgWord = document.getElementById('cfgBgWord').value.trim();
+    config.heroScript = document.getElementById('cfgHeroScript').value.trim();
+    config.heroTitleTop = document.getElementById('cfgHeroTitleTop').value.trim();
+    config.heroTitleAccent = document.getElementById('cfgHeroTitleAccent').value.trim();
+    config.heroSub = document.getElementById('cfgHeroSub').value.trim();
+    config.plaque1 = document.getElementById('cfgPlaque1').value.trim();
+    config.plaque2 = document.getElementById('cfgPlaque2').value.trim();
+    config.plaque3 = document.getElementById('cfgPlaque3').value.trim();
+    config.c1Tag = document.getElementById('cfgC1Tag').value.trim();
+    config.c1Title = document.getElementById('cfgC1Title').value.trim();
+    config.c1Text = document.getElementById('cfgC1Text').value.trim();
+    config.c2Tag = document.getElementById('cfgC2Tag').value.trim();
+    config.c2Title = document.getElementById('cfgC2Title').value.trim();
+    config.c2Text = document.getElementById('cfgC2Text').value.trim();
+    config.c3Tag = document.getElementById('cfgC3Tag').value.trim();
+    config.c3Title = document.getElementById('cfgC3Title').value.trim();
+    config.c3Text = document.getElementById('cfgC3Text').value.trim();
+    config.footerCta = document.getElementById('cfgFooterCta').value.trim();
+    saveConfig();
+    alert('Тексты обновлены!');
+  });
+
+  // Экспорт готового index.html с вшитыми настройками и ссылками на видео
+  document.getElementById('exportHtmlBtn').addEventListener('click', () => {
+    const docClone = document.documentElement.cloneNode(true);
+    docClone.querySelector('#adminModal').classList.remove('open');
+    docClone.querySelector('#siteConfigScript').textContent = `
+  window.DEFAULT_CONFIG = ${JSON.stringify(config, null, 2)};
+`;
+    const fullHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+    const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    a.click();
+  });
+
+  applyConfig();
+</script>
+<!-- === ДОПОЛНЕНИЕ ДЛЯ V29: ЧАСТЬ 1 ИЗ 2 === -->
+<style>
+  .reel-card { cursor: pointer; }
+  .reel-card.ratio-169 { flex-basis: 448px !important; aspect-ratio: 16 / 9 !important; }
+  .reel-card img { width: 100%; height: 100%; object-fit: cover; display: block; background: #04060a; }
+  .ext-card-cover {
+    width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.24), #060912 80%); text-align: center; padding: 16px;
+  }
+  .ext-host-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent-bright, #60a5fa); text-transform: uppercase; }
+  .ext-play-btn {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 54px; height: 54px; border-radius: 50%; background: rgba(10, 15, 26, 0.78);
+    border: 1px solid rgba(147, 197, 253, 0.55); display: grid; place-items: center; color: #fff;
+    backdrop-filter: blur(8px); box-shadow: 0 0 26px rgba(59, 130, 246, 0.45); pointer-events: none; transition: 0.2s;
+  }
+  .reel-card:hover .ext-play-btn { background: var(--accent, #3b82f6); transform: translate(-50%, -50%) scale(1.08); }
+
+  #scTheaterOv {
+    position: fixed; inset: 0; background: rgba(3, 5, 9, 0.86); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; z-index: 900; padding: 24px;
+  }
+  #scTheaterOv.open { display: flex; }
+  #scTheaterBox {
+    position: relative; background: #04060a; border: 1px solid rgba(96, 165, 250, 0.45);
+    border-radius: 22px; overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.92), 0 0 50px rgba(59, 130, 246, 0.25);
+  }
+  #scTheaterBox.ratio-916 { width: min(410px, 86vw); aspect-ratio: 9 / 16; max-height: 86vh; }
+  #scTheaterBox.ratio-169 { width: min(900px, 90vw); aspect-ratio: 16 / 9; max-height: 84vh; }
+  #scTheaterBox iframe, #scTheaterBox video { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+  #scTheaterClose {
+    position: fixed; top: 22px; right: 26px; width: 42px; height: 42px; border-radius: 50%;
+    background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(96, 165, 250, 0.4); color: #fff;
+    font-size: 1.45rem; cursor: pointer; display: grid; place-items: center; z-index: 910;
+  }
+  #scTheaterClose:hover { background: #3b82f6; }
+
+  #scAuthOv {
+    position: fixed; inset: 0; background: rgba(3, 5, 9, 0.88); backdrop-filter: blur(12px);
+    display: none; align-items: center; justify-content: center; z-index: 950; padding: 20px;
+  }
+  #scAuthOv.open { display: flex; }
+  @media (max-width: 900px) { .reel-card.ratio-169 { flex-basis: 300px !important; } }
+</style>
+
+<div id="scTheaterOv">
+  <button id="scTheaterClose" type="button">&times;</button>
+  <div id="scTheaterBox" class="ratio-916"></div>
+</div>
+
+<div id="scAuthOv">
+  <div class="modal-box" style="max-width:380px">
+    <div class="modal-top"><h3 id="scAuthTitle">Вход в настройки</h3><button class="modal-close" type="button" id="scAuthClose">&times;</button></div>
+    <form id="scAuthForm">
+      <div class="field"><label id="scAuthLbl">Введите пароль</label><input type="password" id="scAuthInput" required></div>
+      <button type="submit" class="btn-primary">Продолжить</button>
+    </form>
+  </div>
+</div>
+<!-- === ДОПОЛНЕНИЕ ДЛЯ V29: ЧАСТЬ 2 ИЗ 2 (ИСПРАВЛЕННАЯ) === -->
+<script id="scSecHash" type="text/plain"></script>
+<script>
+(function () {
+  const HASH_KEY = 'sc_admin_sha256_v29';
+  const RATIO_KEY = 'sc_ratios_v29';
+  let authed = false;
+  let ratioMap = JSON.parse(localStorage.getItem(RATIO_KEY) || '{}');
+
+  function getSavedHash() {
+    const embedded = (document.getElementById('scSecHash').textContent || '').trim();
+    return localStorage.getItem(HASH_KEY) || embedded;
+  }
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sc_v29_' + str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function parseVideoLink(url) {
+    if (!url) return { type: 'none' };
+    const s = String.fromCharCode(47);
+    const h = 'https:' + s + s;
+    const clean = d => d.replace(/^https?:\/+/, '');
+    let m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (m) return {
+      type: 'iframe',
+      embed: h + clean('https://youtube.com') + s + 'embed' + s + m[1] + '?autoplay=1&rel=0',
+      thumb: h + clean('https://ytimg.com') + s + 'vi' + s + m[1] + s + 'hqdefault.jpg',
+      host: 'YouTube'
+    };
+    m = url.match(/kinescope\.io\/(?:embed\/)?([a-zA-Z0-9-]+)/);
+    if (m) return {
+      type: 'iframe',
+      embed: h + clean('kinescope.io') + s + 'embed' + s + m[1] + '?autoplay=1',
+      host: 'Kinescope'
+    };
+    m = url.match(/vk(?:video\.ru|\.com)\/(?:video|clip)(-?\d+)_(\d+)/);
+    if (m) return {
+      type: 'iframe',
+      embed: h + clean('vk.com') + s + 'video_ext.php?oid=' + m[1] + '&id=' + m[2] + '&autoplay=1',
+      host: 'VK Видео'
+    };
+    m = url.match(/rutube\.ru\/(?:video|shorts|play\/embed)\/([a-zA-Z0-9]+)/);
+    if (m) return {
+      type: 'iframe',
+      embed: h + clean('rutube.ru') + s + 'play' + s + 'embed' + s + m[1] + '?autoplay=1',
+      host: 'Rutube'
+    };
+    return { type: 'video', src: url, host: 'MP4' };
+  }
+
+
+
+
+  const adminModal = document.getElementById('adminModal') || document.getElementById('adminOv');
+  const authOv = document.getElementById('scAuthOv');
+
+  function askPassword() {
+    if (!adminModal) return;
+    if (authed) { adminModal.classList.add('open'); return; }
+    const saved = getSavedHash();
+    document.getElementById('scAuthTitle').textContent = saved ? 'Вход в настройки' : 'Создайте пароль';
+    document.getElementById('scAuthLbl').textContent = saved ? 'Введите пароль администратора' : 'Придумайте пароль (минимум 4 символа)';
+    document.getElementById('scAuthInput').value = '';
+    authOv.classList.add('open');
+  }
+
+  if (adminModal) {
+    new MutationObserver(() => {
+      if (adminModal.classList.contains('open') && !authed) {
+        adminModal.classList.remove('open');
+        askPassword();
+      }
+    }).observe(adminModal, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  document.getElementById('scAuthClose').onclick = () => authOv.classList.remove('open');
+  document.getElementById('scAuthForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const val = document.getElementById('scAuthInput').value;
+    const h = await sha256(val);
+    const saved = getSavedHash();
+    if (!saved) {
+      if (val.length < 4) return alert('Минимум 4 символа');
+      localStorage.setItem(HASH_KEY, h);
+      document.getElementById('scSecHash').textContent = h;
+      authed = true; authOv.classList.remove('open'); adminModal.classList.add('open');
+    } else if (h === saved) {
+      authed = true; authOv.classList.remove('open'); adminModal.classList.add('open');
+    } else {
+      alert('Неверный пароль');
+    }
+  };
+
+  const form = adminModal ? adminModal.querySelector('form') : null;
+  let ratioSelect = null;
+  if (form) {
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    wrap.innerHTML = '<label>Формат видео</label><select id="scRatioSel"><option value="ratio-916">Вертикальное (9:16)</option><option value="ratio-169">Горизонтальное (16:9)</option></select>';
+    form.insertBefore(wrap, form.querySelector('button[type="submit"]'));
+    ratioSelect = document.getElementById('scRatioSel');
+
+    const urlInp = form.querySelector('input[type="url"], input[id*="Link"], input[id*="Url"]');
+    if (urlInp) {
+      urlInp.type = 'text';
+      urlInp.placeholder = 'YouTube, Shorts, Kinescope, VK Видео, Rutube или .mp4';
+    }
+
+    form.addEventListener('submit', () => {
+      const nameInp = form.querySelector('input[type="text"]');
+      if (nameInp && nameInp.value.trim()) {
+        ratioMap[nameInp.value.trim()] = ratioSelect.value;
+        localStorage.setItem(RATIO_KEY, JSON.stringify(ratioMap));
+      }
+    }, true);
+  }
+
+  const tOv = document.getElementById('scTheaterOv');
+  const tBox = document.getElementById('scTheaterBox');
+  function openTheater(parsed, ratioClass) {
+    tBox.className = ratioClass || 'ratio-916';
+    if (parsed.type === 'iframe') {
+      tBox.innerHTML = '<iframe src="' + parsed.embed + '" allow="autoplay;fullscreen;picture-in-picture;encrypted-media" allowfullscreen></iframe>';
+    } else if (parsed.src) {
+      tBox.innerHTML = '<video src="' + parsed.src + '" controls autoplay playsinline></video>';
+    }
+    tOv.classList.add('open');
+  }
+  function closeTheater() {
+    tOv.classList.remove('open');
+    tBox.innerHTML = '';
+  }
+  document.getElementById('scTheaterClose').onclick = closeTheater;
+  tOv.onclick = (e) => { if (e.target === tOv) closeTheater(); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTheater(); });
+
+  const track = document.getElementById('videoTrack');
+  function upgradeCards() {
+    if (!track) return;
+    const rows = Array.from(document.querySelectorAll('.saved-row span, .admin-item span')).map(s => s.textContent.trim());
+    track.querySelectorAll('.reel-card').forEach((card, i) => {
+      if (card.dataset.upgraded) return;
+      card.dataset.upgraded = '1';
+      const label = rows[i] || '';
+      const rClass = ratioMap[label] || 'ratio-916';
+      card.classList.add(rClass);
+
+      const vid = card.querySelector('video');
+      const rawSrc = vid ? (vid.getAttribute('src') || '') : '';
+      const parsed = parseVideoLink(rawSrc);
+      const playSvg = '<div class="ext-play-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>';
+
+      if (parsed.type === 'iframe') {
+        card.innerHTML = (parsed.thumb ? '<img src="' + parsed.thumb + '" alt="">' : '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>') + playSvg;
+      } else if (vid) {
+        vid.removeAttribute('controls');
+        vid.muted = true;
+        card.insertAdjacentHTML('beforeend', playSvg);
+      }
+
+      card.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openTheater(parsed, rClass);
+      }, true);
+    });
+  }
+
+  if (track) {
+    new MutationObserver(upgradeCards).observe(track, { childList: true });
+    setTimeout(upgradeCards, 150);
+  }
+})();
+</script>
+</body>
+</html>
