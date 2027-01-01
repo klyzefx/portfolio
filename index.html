@@ -1078,50 +1078,79 @@ const track = document.getElementById('videoTrack');
     shell.querySelectorAll('.carousel-arrow').forEach(b => b.classList.toggle('visible', ov));
   }
 
-  let isUpgrading = false;
+  var VID_STORE_KEY = 'sc_permanent_videos_v1';
+  function getPermanentVideos() {
+    try { return JSON.parse(localStorage.getItem(VID_STORE_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function savePermanentVideos(arr) {
+    localStorage.setItem(VID_STORE_KEY, JSON.stringify(arr));
+  }
+
+  // Перехватываем добавление видео в форме админки, чтобы оно сохранялось навечно
+  if (form) {
+    form.addEventListener('submit', function () {
+      var textInputs = form.querySelectorAll('input[type="text"], input[type="url"]');
+      var nameVal = textInputs[0] ? textInputs[0].value.trim() : '';
+      var urlVal = textInputs[1] ? textInputs[1].value.trim() : '';
+      var ratioVal = ratioSelect ? ratioSelect.value : 'ratio-916';
+      if (urlVal) {
+        var list = getPermanentVideos();
+        list.push({ name: nameVal || 'Видео', url: urlVal, ratio: ratioVal });
+        savePermanentVideos(list);
+      }
+    }, true);
+  }
+
+  var isUpgrading = false;
   function upgradeCards() {
     if (!vertTrack || isUpgrading) return;
     isUpgrading = true;
     try {
       ensureHorizRow();
+
+      var list = getPermanentVideos();
+      // Если в нашем хранилище пусто, пробуем забрать из конфига страницы
+      if (!list.length) {
+        try {
+          var cfgEl = document.getElementById('cfg');
+          var parsedCfg = cfgEl ? JSON.parse(cfgEl.textContent || '{}') : {};
+          if (parsedCfg.videos && parsedCfg.videos.length) list = parsedCfg.videos;
+        } catch (e) {}
+      }
+
+      if (!list.length) return;
+
+      vertTrack.innerHTML = '';
       if (horizTrack) horizTrack.innerHTML = '';
 
-      const rows = Array.from(document.querySelectorAll('.saved-row span, .admin-item span')).map(s => s.textContent.trim());
-      let cfgVideos = [];
-      try {
-        const saved = localStorage.getItem('studioCutCfgV29') || (document.getElementById('cfg') ? document.getElementById('cfg').textContent : '');
-        if (saved) cfgVideos = JSON.parse(saved).videos || [];
-      } catch (e) {}
-      if (vertTrack.children.length === 0 && (!horizTrack || horizTrack.children.length === 0) && cfgVideos.length > 0) {
-        cfgVideos.forEach(function (v) {
-          var c = document.createElement('div');
-          c.className = 'reel-card';
-          if (v.url) c.innerHTML = '<video src="' + v.url + '"></video>';
-          vertTrack.appendChild(c);
-        });
-      }
-      const cards = Array.from(vertTrack.querySelectorAll('.reel-card'));
-      cards.forEach((card, i) => {
-        const vidData = cfgVideos[i] || {};
-        const vid = card.querySelector('video');
-        const rawSrc = vidData.url || (vid ? (vid.getAttribute('src') || '') : '');
-        const label = vidData.name || rows[i] || '';
+      list.forEach(function (v) {
+        var rawSrc = v.url || '';
+        var autoRatio = /\/shorts\/|\/clip/i.test(rawSrc) ? 'ratio-916' : 'ratio-169';
+        var rClass = v.ratio || ratioMap[rawSrc] || autoRatio;
 
-        const autoRatio = /\/shorts\/|\/clip/i.test(rawSrc) ? 'ratio-916' : 'ratio-169';
-        const rClass = ratioMap[rawSrc] || ratioMap[label] || vidData.ratio || autoRatio;
+        var card = document.createElement('div');
+        card.className = 'reel-card ' + rClass;
 
-        const parsed = parseVideoLink(rawSrc);
+        var parsed = parseVideoLink(rawSrc);
         if (parsed.type === 'iframe') {
-          card.innerHTML = parsed.thumb
-            ? '<img src="' + parsed.thumb + '" alt="" onerror="this.style.display=\'none\'">'
-            : '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>';
-        } else if (vid) {
-          vid.removeAttribute('controls');
+          if (parsed.thumb) {
+            var img = document.createElement('img');
+            img.src = parsed.thumb;
+            img.alt = '';
+            card.appendChild(img);
+          } else {
+            card.innerHTML = '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>';
+          }
+        } else if (rawSrc) {
+          var vid = document.createElement('video');
+          vid.src = rawSrc + '#t=0.1';
           vid.muted = true;
-          if (rawSrc && !rawSrc.startsWith('blob:')) vid.src = rawSrc + '#t=0.1';
+          vid.playsInline = true;
+          vid.preload = 'metadata';
+          card.appendChild(vid);
         }
 
-        card.onclick = (e) => {
+        card.onclick = function (e) {
           e.preventDefault();
           e.stopPropagation();
           openTheater(parsed, rClass);
@@ -1129,28 +1158,29 @@ const track = document.getElementById('videoTrack');
 
         if (rClass === 'ratio-169' && horizTrack) {
           horizTrack.appendChild(card);
+        } else {
+          vertTrack.appendChild(card);
         }
       });
-      const worksSec = document.getElementById('worksSec');
-      const hasAny = (vertTrack.children.length + (horizTrack ? horizTrack.children.length : 0)) > 0;
-      if (worksSec) worksSec.classList.toggle('hidden', !hasAny);
 
-      const vertShell = vertTrack.closest('.carousel-shell');
-      if (vertShell) vertShell.style.display = vertTrack.children.length ? '' : 'none';
-      if (horizShell) horizShell.style.display = (horizTrack && horizTrack.children.length) ? '' : 'none';
+      var worksSec = document.getElementById('worksSec');
+      if (worksSec) {
+        worksSec.classList.remove('hidden');
+        worksSec.style.display = 'block';
+      }
 
+      var vertShell = vertTrack.closest('.carousel-shell');
+      if (vertShell) vertShell.style.display = vertTrack.children.length ? 'block' : 'none';
+      if (horizShell) horizShell.style.display = (horizTrack && horizTrack.children.length) ? 'block' : 'none';
 
-
-
-      requestAnimationFrame(() => {
+      requestAnimationFrame(function () {
         updateRowArrows(vertTrack, vertShell);
         updateRowArrows(horizTrack, horizShell);
       });
     } finally {
-      setTimeout(() => { isUpgrading = false; }, 50);
+      setTimeout(function () { isUpgrading = false; }, 60);
     }
   }
-
   if (vertTrack) {
     new MutationObserver(function () {
       if (!isUpgrading) upgradeCards();
