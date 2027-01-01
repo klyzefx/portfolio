@@ -129,7 +129,22 @@
   .section-bridge::before { content: ""; width: 100%; height: 1px; background: linear-gradient(90deg, transparent 0%, rgba(59, 130, 246, 0.18) 25%, var(--accent-bright) 50%, rgba(59, 130, 246, 0.18) 75%, transparent 100%); }
 
   /* Видеолента */
+  /* Видеолента */
   .showcase { padding: 44px 0 76px; }
+  .works-heading {
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 26px;
+    background: linear-gradient(180deg, #ffffff 25%, var(--accent-bright) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 18px var(--glow));
+  }
+  .works-heading:empty { display: none; }
+
   .showcase.is-hidden { display: none; }
   .carousel-shell { position: relative; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
   .video-track { display: flex; gap: 24px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; padding: 12px 4px 20px; justify-content: center; }
@@ -243,7 +258,11 @@
 <div class="section-bridge" id="worksBridge"></div>
 
 <section class="showcase" id="works">
+  <div class="container">
+    <h2 class="works-heading" data-bind="worksTitle">ПОРТФОЛИО РАБОТ</h2>
+  </div>
   <div class="carousel-shell">
+
     <button class="carousel-arrow arrow-prev" id="prevBtn" aria-label="Назад"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
     <div class="video-track" id="videoTrack"></div>
     <button class="carousel-arrow arrow-next" id="nextBtn" aria-label="Вперёд"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -323,6 +342,7 @@
         <div class="field"><label>Заголовок (верхняя строка)</label><input type="text" id="cfgHeroTitleTop"></div>
         <div class="field"><label>Заголовок (яркое слово)</label><input type="text" id="cfgHeroTitleAccent"></div>
         <div class="field"><label>Описание под заголовком</label><textarea id="cfgHeroSub"></textarea></div>
+        <div class="field"><label>Заголовок перед видео</label><input type="text" id="cfgWorksTitle"></div>
         <div class="field"><label>Плашка: пункт 1</label><input type="text" id="cfgPlaque1"></div>
         <div class="field"><label>Плашка: пункт 2</label><input type="text" id="cfgPlaque2"></div>
         <div class="field"><label>Плашка: пункт 3</label><input type="text" id="cfgPlaque3"></div>
