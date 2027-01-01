@@ -1144,7 +1144,7 @@ const track = document.getElementById('videoTrack');
     }
   }
 
-   if (vertTrack) {
+  if (vertTrack) {
     new MutationObserver(function () {
       if (!isUpgrading) upgradeCards();
     }).observe(vertTrack, { childList: true });
