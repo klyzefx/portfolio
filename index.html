@@ -655,12 +655,16 @@
     background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.24), #060912 80%); text-align: center; padding: 16px;
   }
   .ext-host-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent-bright, #60a5fa); text-transform: uppercase; }
-  .ext-play-btn {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 54px; height: 54px; border-radius: 50%; background: rgba(10, 15, 26, 0.78);
-    border: 1px solid rgba(147, 197, 253, 0.55); display: grid; place-items: center; color: #fff;
-    backdrop-filter: blur(8px); box-shadow: 0 0 26px rgba(59, 130, 246, 0.45); pointer-events: none; transition: 0.2s;
+  .ext-play-btn { display: none !important; }
+  .sc-rows-wrap { display: flex; flex-direction: column; gap: 28px; }
+  .sc-row-track {
+    display: flex; gap: 24px; overflow-x: auto; scroll-behavior: smooth;
+    scrollbar-width: none; padding: 8px 4px 12px; justify-content: center;
   }
+  .sc-row-track.is-overflowing { justify-content: flex-start; }
+  .sc-row-track::-webkit-scrollbar { display: none; }
+  .sc-row-track:empty { display: none; }
+  .reel-card { background-size: cover; background-position: center; }
   .reel-card:hover .ext-play-btn { background: var(--accent, #3b82f6); transform: translate(-50%, -50%) scale(1.08); }
 
   #scTheaterOv {
