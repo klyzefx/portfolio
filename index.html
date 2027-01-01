@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; frame-src https://youtube.com https://youtube.com https://youtube-nocookie.com https://kinescope.io https://vk.com https://vkvideo.ru https://rutube.ru; connect-src 'self' https://kinescope.io; object-src 'none'; base-uri 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; frame-src https://*.youtube.com https://youtube.com https://*.youtube-nocookie.com https://*.kinescope.io https://kinescope.io https://*.vk.com https://vk.com https://*.vkvideo.ru https://vkvideo.ru https://*.rutube.ru https://rutube.ru; connect-src 'self' https://kinescope.io https://*.kinescope.io; object-src 'none'; base-uri 'self';">
 <title>STUDIO CUT — МОНТАЖ REELS</title>
 <style>
   :root {
@@ -633,15 +633,15 @@ function openTheater(parsed, ratioClass) {
 if (parsed.type === 'none') return;
 tBox.className = 'theater-box ' + (ratioClass === 'ratio-169' ? 'ratio-169' : 'ratio-916');
 tBox.textContent = '';
-if (parsed.type === 'iframe') {
-const iframe = document.createElement('iframe');
-iframe.setAttribute('src', parsed.embed);
-iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
-iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-iframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
-iframe.setAttribute('allowfullscreen', '');
-tBox.appendChild(iframe);
-} else if (parsed.src) {
+    if (parsed.type === 'iframe') {
+      const iframe = document.createElement('iframe');
+      iframe.setAttribute('src', parsed.embed);
+      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      iframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write');
+      iframe.setAttribute('allowfullscreen', '');
+      tBox.appendChild(iframe);
+    }
+ else if (parsed.src) {
 const video = document.createElement('video');
 video.src = parsed.src;
 video.controls = true;
