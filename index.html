@@ -709,6 +709,7 @@
   </div>
 </div>
 <!-- === ДОПОЛНЕНИЕ ДЛЯ V29: ЧАСТЬ 2 ИЗ 2 (ИСПРАВЛЕННАЯ) === -->
+<!-- === ДОПОЛНЕНИЕ ДЛЯ V29: ЧАСТЬ 2 ИЗ 2 (ФИНАЛ) === -->
 <script id="scSecHash" type="text/plain"></script>
 <script>
 (function () {
@@ -790,7 +791,7 @@
     }
   }
 
-  const adminModal = document.getElementById('adminModal') || document.getElementById('adminOv');
+  const adminModal = document.getElementById('adminModal');
   const authOv = document.getElementById('scAuthOv');
 
   function askPassword() {
@@ -830,23 +831,23 @@
     }
   };
 
-  const form = adminModal ? adminModal.querySelector('form') : null;
+  const form = document.getElementById('uploadForm');
   let ratioSelect = null;
   if (form) {
     const wrap = document.createElement('div');
     wrap.className = 'field';
-    wrap.innerHTML = '<label>Формат видео</label><select id="scRatioSel"><option value="ratio-916">Вертикальное (9:16)</option><option value="ratio-169">Горизонтальное (16:9)</option></select>';
+    wrap.innerHTML = '<label>Формат видео</label><select id="scRatioSel" style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border-bright);background:var(--bg);color:#fff;font-size:0.88rem;"><option value="ratio-916">Вертикальное (9:16)</option><option value="ratio-169">Горизонтальное (16:9)</option></select>';
     form.insertBefore(wrap, form.querySelector('button[type="submit"]'));
     ratioSelect = document.getElementById('scRatioSel');
 
-    const urlInp = form.querySelector('input[type="url"], input[id*="Link"], input[id*="Url"]');
+    const urlInp = document.getElementById('vidLink');
     if (urlInp) {
       urlInp.type = 'text';
       urlInp.placeholder = 'YouTube, Shorts, Kinescope, VK Видео, Rutube или .mp4';
     }
 
     form.addEventListener('submit', () => {
-      const nameInp = form.querySelector('input[type="text"]');
+      const nameInp = document.getElementById('vidLabel');
       if (nameInp && nameInp.value.trim()) {
         ratioMap[nameInp.value.trim()] = ratioSelect.value;
         localStorage.setItem(RATIO_KEY, JSON.stringify(ratioMap));
@@ -898,7 +899,8 @@
 
     ensureRows();
     const rows = Array.from(document.querySelectorAll('.saved-row span')).map(s => s.textContent.trim());
-    const presetVideos = (window.config && window.config.presetVideos) || (window.DEFAULT_CONFIG && window.DEFAULT_CONFIG.presetVideos) || [];
+    const savedCfg = JSON.parse(localStorage.getItem('StudioCutSiteConfig_v29') || '{}');
+    const presetVideos = savedCfg.presetVideos || (window.DEFAULT_CONFIG && window.DEFAULT_CONFIG.presetVideos) || [];
 
     rawCards.forEach((card, i) => {
       const vidData = presetVideos[i] || {};
@@ -934,144 +936,6 @@
   if (track) {
     new MutationObserver(upgradeCards).observe(track, { childList: true });
     setTimeout(upgradeCards, 250);
-  }
-
-
-
-
-
-  const adminModal = document.getElementById('adminModal') || document.getElementById('adminOv');
-  const authOv = document.getElementById('scAuthOv');
-
-  function askPassword() {
-    if (!adminModal) return;
-    if (authed) { adminModal.classList.add('open'); return; }
-    const saved = getSavedHash();
-    document.getElementById('scAuthTitle').textContent = saved ? 'Вход в настройки' : 'Создайте пароль';
-    document.getElementById('scAuthLbl').textContent = saved ? 'Введите пароль администратора' : 'Придумайте пароль (минимум 4 символа)';
-    document.getElementById('scAuthInput').value = '';
-    authOv.classList.add('open');
-  }
-
-  if (adminModal) {
-    new MutationObserver(() => {
-      if (adminModal.classList.contains('open') && !authed) {
-        adminModal.classList.remove('open');
-        askPassword();
-      }
-    }).observe(adminModal, { attributes: true, attributeFilter: ['class'] });
-  }
-
-  document.getElementById('scAuthClose').onclick = () => authOv.classList.remove('open');
-  document.getElementById('scAuthForm').onsubmit = async (e) => {
-    e.preventDefault();
-    const val = document.getElementById('scAuthInput').value;
-    const h = await sha256(val);
-    const saved = getSavedHash();
-    if (!saved) {
-      if (val.length < 4) return alert('Минимум 4 символа');
-      localStorage.setItem(HASH_KEY, h);
-      document.getElementById('scSecHash').textContent = h;
-      authed = true; authOv.classList.remove('open'); adminModal.classList.add('open');
-    } else if (h === saved) {
-      authed = true; authOv.classList.remove('open'); adminModal.classList.add('open');
-    } else {
-      alert('Неверный пароль');
-    }
-  };
-
-  const form = adminModal ? adminModal.querySelector('form') : null;
-  let ratioSelect = null;
-  if (form) {
-    const wrap = document.createElement('div');
-    wrap.className = 'field';
-    wrap.innerHTML = '<label>Формат видео</label><select id="scRatioSel"><option value="ratio-916">Вертикальное (9:16)</option><option value="ratio-169">Горизонтальное (16:9)</option></select>';
-    form.insertBefore(wrap, form.querySelector('button[type="submit"]'));
-    ratioSelect = document.getElementById('scRatioSel');
-
-    const urlInp = form.querySelector('input[type="url"], input[id*="Link"], input[id*="Url"]');
-    if (urlInp) {
-      urlInp.type = 'text';
-      urlInp.placeholder = 'YouTube, Shorts, Kinescope, VK Видео, Rutube или .mp4';
-    }
-
-    form.addEventListener('submit', () => {
-      const nameInp = form.querySelector('input[type="text"]');
-      if (nameInp && nameInp.value.trim()) {
-        ratioMap[nameInp.value.trim()] = ratioSelect.value;
-        localStorage.setItem(RATIO_KEY, JSON.stringify(ratioMap));
-      }
-    }, true);
-  }
-
-  const tOv = document.getElementById('scTheaterOv');
-  const tBox = document.getElementById('scTheaterBox');
-  function openTheater(parsed, ratioClass) {
-    tBox.className = ratioClass || 'ratio-916';
-    if (parsed.type === 'iframe') {
-      tBox.innerHTML = '<iframe src="' + parsed.embed + '" allow="autoplay;fullscreen;picture-in-picture;encrypted-media" allowfullscreen></iframe>';
-    } else if (parsed.src) {
-      tBox.innerHTML = '<video src="' + parsed.src + '" controls autoplay playsinline></video>';
-    }
-    tOv.classList.add('open');
-  }
-  function closeTheater() {
-    tOv.classList.remove('open');
-    tBox.innerHTML = '';
-  }
-  document.getElementById('scTheaterClose').onclick = closeTheater;
-  tOv.onclick = (e) => { if (e.target === tOv) closeTheater(); };
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTheater(); });
-
-    const track = document.getElementById('videoTrack');
-  function upgradeCards() {
-    if (!track) return;
-    const rows = Array.from(document.querySelectorAll('.saved-row span, .admin-item span')).map(s => s.textContent.trim());
-    const cfgRaw = document.getElementById('cfg');
-    let cfgVideos = [];
-    try {
-      const saved = localStorage.getItem('studioCutCfgV29') || (cfgRaw ? cfgRaw.textContent : '');
-      if (saved) cfgVideos = JSON.parse(saved).videos || [];
-    } catch (e) {}
-
-    track.querySelectorAll('.reel-card').forEach((card, i) => {
-      if (card.dataset.upgraded) return;
-      card.dataset.upgraded = '1';
-
-      const vidData = cfgVideos[i] || {};
-      const label = vidData.name || rows[i] || '';
-      const rClass = ratioMap[label] || 'ratio-916';
-      card.classList.add(rClass);
-
-      const vid = card.querySelector('video');
-      const rawSrc = vidData.url || (vid ? (vid.getAttribute('src') || '') : '');
-      const parsed = parseVideoLink(rawSrc);
-      const playSvg = '<div class="ext-play-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>';
-
-      if (parsed.type === 'iframe') {
-        if (parsed.thumb) {
-          card.innerHTML = '<img src="' + parsed.thumb + '" alt="" onerror="this.style.display=\'none\'">' + playSvg;
-        } else {
-          card.innerHTML = '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>' + playSvg;
-        }
-      } else if (vid) {
-        vid.removeAttribute('controls');
-        vid.muted = true;
-        if (rawSrc && !rawSrc.startsWith('blob:')) vid.src = rawSrc + '#t=0.1';
-        card.insertAdjacentHTML('beforeend', playSvg);
-      }
-
-      card.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openTheater(parsed, rClass);
-      }, true);
-    });
-  }
-
-  if (track) {
-    new MutationObserver(upgradeCards).observe(track, { childList: true });
-    setTimeout(upgradeCards, 200);
   }
 })();
 </script>
