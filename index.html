@@ -1185,11 +1185,11 @@ const track = document.getElementById('videoTrack');
     new MutationObserver(function () {
       if (!isUpgrading) upgradeCards();
     }).observe(vertTrack, { childList: true });
-    setTimeout(upgradeCards, 150);
-    setTimeout(upgradeCards, 600);
+    setTimeout(upgradeCards, 100);
+    setTimeout(upgradeCards, 400);
+    setTimeout(upgradeCards, 1000);
   }
 })();
 </script>
 </body>
 </html>
-
