@@ -1134,6 +1134,15 @@ const track = document.getElementById('videoTrack');
       setTimeout(() => { isUpgrading = false; }, 50);
     }
   }
+
+  if (vertTrack) {
+    new MutationObserver(upgradeCards).observe(vertTrack, { childList: true });
+    window.addEventListener('resize', function () {
+      updateRowArrows(vertTrack, vertTrack.closest('.carousel-shell'));
+      updateRowArrows(horizTrack, horizShell);
+    });
+    setTimeout(upgradeCards, 200);
+  }
 })();
 </script>
 </body>
