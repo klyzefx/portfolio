@@ -1087,19 +1087,40 @@ const track = document.getElementById('videoTrack');
   }
 
   // Перехватываем добавление видео в форме админки, чтобы оно сохранялось навечно
-  if (form) {
-    form.addEventListener('submit', function () {
-      var textInputs = form.querySelectorAll('input[type="text"], input[type="url"]');
-      var nameVal = textInputs[0] ? textInputs[0].value.trim() : '';
-      var urlVal = textInputs[1] ? textInputs[1].value.trim() : '';
-      var ratioVal = ratioSelect ? ratioSelect.value : 'ratio-916';
-      if (urlVal) {
-        var list = getPermanentVideos();
-        list.push({ name: nameVal || 'Видео', url: urlVal, ratio: ratioVal });
-        savePermanentVideos(list);
+  // Синхронизация удаления в админке с постоянным списком
+  var vListEl = document.getElementById('vList') || document.getElementById('savedList');
+  if (vListEl) {
+    vListEl.addEventListener('click', function (e) {
+      if (e.target && (e.target.classList.contains('btn-del') || e.target.tagName === 'BUTTON')) {
+        var row = e.target.closest('.saved-row, .admin-item');
+        if (!row) return;
+        var allRows = Array.from(vListEl.querySelectorAll('.saved-row, .admin-item'));
+        var idx = allRows.indexOf(row);
+        if (idx > -1) {
+          var list = getPermanentVideos();
+          list.splice(idx, 1);
+          savePermanentVideos(list);
+          setTimeout(upgradeCards, 80);
+        }
       }
     }, true);
   }
+
+  // Вшивание постоянного списка при нажатии «Скачать готовый index.html»
+  var expBtn = document.querySelector('.btn-export');
+  if (expBtn) {
+    expBtn.addEventListener('click', function () {
+      try {
+        var cfgEl = document.getElementById('cfg');
+        if (cfgEl) {
+          var data = JSON.parse(cfgEl.textContent || '{}');
+          data.videos = getPermanentVideos();
+          cfgEl.textContent = JSON.stringify(data);
+        }
+      } catch (e) {}
+    }, true);
+  }
+
 
   var isUpgrading = false;
   function upgradeCards() {
