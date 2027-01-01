@@ -655,12 +655,29 @@
     background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.24), #060912 80%); text-align: center; padding: 16px;
   }
   .ext-host-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent-bright, #60a5fa); text-transform: uppercase; }
-  .ext-play-btn { display: none !important; }
-  .sc-rows-wrap { display: flex; flex-direction: column; gap: 28px; }
+    .ext-play-btn, #prevBtn, #nextBtn { display: none !important; }
+  .sc-rows-wrap { display: flex; flex-direction: column; gap: 32px; }
+  .sc-row-box { position: relative; }
+  .sc-row-box.is-empty { display: none; }
   .sc-row-track {
     display: flex; gap: 24px; overflow-x: auto; scroll-behavior: smooth;
-    scrollbar-width: none; padding: 8px 4px 12px; justify-content: center;
+    scrollbar-width: none; padding: 10px 4px 14px; justify-content: center;
   }
+  .sc-row-track.is-overflowing { justify-content: flex-start; padding-left: 8px; padding-right: 8px; }
+  .sc-row-track::-webkit-scrollbar { display: none; }
+  .sc-row-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px;
+    border-radius: 50%; background: rgba(11, 16, 28, 0.92); border: 1px solid var(--border-bright);
+    color: #fff; display: none; place-items: center; cursor: pointer; z-index: 15;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7); transition: 0.2s;
+  }
+  .sc-row-arrow.visible { display: grid; }
+  .sc-row-arrow:hover { background: var(--accent); border-color: var(--accent-bright); }
+  .sc-row-prev { left: -14px; }
+  .sc-row-next { right: -14px; }
+  .reel-card { background-size: cover; background-position: center; flex-shrink: 0; }
+
+
   .sc-row-track.is-overflowing { justify-content: flex-start; }
   .sc-row-track::-webkit-scrollbar { display: none; }
   .sc-row-track:empty { display: none; }
@@ -875,19 +892,61 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTheater(); });
 
   const track = document.getElementById('videoTrack');
-  let row169 = null, row916 = null;
+  let row916 = null, row169 = null, box916 = null, box169 = null;
 
   function ensureRows() {
-    if (!track || row169) return;
-    track.style.display = 'block';
-    track.innerHTML = '<div class="sc-rows-wrap"><div class="sc-row-track" id="scRow169"></div><div class="sc-row-track" id="scRow916"></div></div>';
-    row169 = document.getElementById('scRow169');
-    row916 = document.getElementById('scRow916');
+    if (!track) return;
+    if (!document.getElementById('scRowsWrap')) {
+      track.style.display = 'block';
+      track.style.overflow = 'visible';
+      const wrap = document.createElement('div');
+      wrap.id = 'scRowsWrap';
+      wrap.className = 'sc-rows-wrap';
+      wrap.innerHTML =
+        '<div class="sc-row-box is-empty" id="scBox916">' +
+          '<button type="button" class="sc-row-arrow sc-row-prev" id="scPrev916" aria-label="Назад">&#10094;</button>' +
+          '<div class="sc-row-track" id="scRow916"></div>' +
+          '<button type="button" class="sc-row-arrow sc-row-next" id="scNext916" aria-label="Вперёд">&#10095;</button>' +
+        '</div>' +
+        '<div class="sc-row-box is-empty" id="scBox169">' +
+          '<button type="button" class="sc-row-arrow sc-row-prev" id="scPrev169" aria-label="Назад">&#10094;</button>' +
+          '<div class="sc-row-track" id="scRow169"></div>' +
+          '<button type="button" class="sc-row-arrow sc-row-next" id="scNext169" aria-label="Вперёд">&#10095;</button>' +
+        '</div>';
+      track.appendChild(wrap);
+
+      box916 = document.getElementById('scBox916');
+      box169 = document.getElementById('scBox169');
+      row916 = document.getElementById('scRow916');
+      row169 = document.getElementById('scRow169');
+
+      document.getElementById('scPrev916').onclick = () => row916.scrollBy({ left: -300, behavior: 'smooth' });
+      document.getElementById('scNext916').onclick = () => row916.scrollBy({ left: 300, behavior: 'smooth' });
+      document.getElementById('scPrev169').onclick = () => row169.scrollBy({ left: -472, behavior: 'smooth' });
+      document.getElementById('scNext169').onclick = () => row169.scrollBy({ left: 472, behavior: 'smooth' });
+    } else {
+      box916 = document.getElementById('scBox916');
+      box169 = document.getElementById('scBox169');
+      row916 = document.getElementById('scRow916');
+      row169 = document.getElementById('scRow169');
+    }
   }
 
   function checkRowsOverflow() {
-    [row169, row916].forEach(r => {
-      if (r) r.classList.toggle('is-overflowing', r.scrollWidth > r.clientWidth + 4);
+    [
+      { row: row916, box: box916, prev: 'scPrev916', next: 'scNext916' },
+      { row: row169, box: box169, prev: 'scPrev169', next: 'scNext169' }
+    ].forEach(item => {
+      if (!item.row || !item.box) return;
+      const hasCards = item.row.children.length > 0;
+      item.box.classList.toggle('is-empty', !hasCards);
+      if (!hasCards) return;
+      const over = item.row.scrollWidth > item.row.clientWidth + 4;
+      item.row.classList.toggle('is-overflowing', over);
+      const p = document.getElementById(item.prev);
+      const n = document.getElementById(item.next);
+      if (p) p.classList.toggle('visible', over);
+      if (n) n.classList.toggle('visible', over);
     });
   }
   window.addEventListener('resize', checkRowsOverflow);
@@ -906,6 +965,7 @@
       const vidData = presetVideos[i] || {};
       const label = vidData.label || rows[i] || '';
       const rClass = ratioMap[label] || 'ratio-916';
+      card.classList.remove('ratio-916', 'ratio-169');
       card.classList.add(rClass);
 
       const vid = card.querySelector('video');
@@ -931,6 +991,7 @@
     });
 
     requestAnimationFrame(checkRowsOverflow);
+    setTimeout(checkRowsOverflow, 150);
   }
 
   if (track) {
@@ -941,3 +1002,4 @@
 </script>
 </body>
 </html>
+
