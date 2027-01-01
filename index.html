@@ -1092,7 +1092,14 @@ const track = document.getElementById('videoTrack');
         const saved = localStorage.getItem('studioCutCfgV29') || (document.getElementById('cfg') ? document.getElementById('cfg').textContent : '');
         if (saved) cfgVideos = JSON.parse(saved).videos || [];
       } catch (e) {}
-
+      if (vertTrack.children.length === 0 && (!horizTrack || horizTrack.children.length === 0) && cfgVideos.length > 0) {
+        cfgVideos.forEach(function (v) {
+          var c = document.createElement('div');
+          c.className = 'reel-card';
+          if (v.url) c.innerHTML = '<video src="' + v.url + '"></video>';
+          vertTrack.appendChild(c);
+        });
+      }
       const cards = Array.from(vertTrack.querySelectorAll('.reel-card'));
       cards.forEach((card, i) => {
         const vidData = cfgVideos[i] || {};
