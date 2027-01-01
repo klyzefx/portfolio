@@ -655,12 +655,7 @@
     background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.24), #060912 80%); text-align: center; padding: 16px;
   }
   .ext-host-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent-bright, #60a5fa); text-transform: uppercase; }
-  .ext-play-btn {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 54px; height: 54px; border-radius: 50%; background: rgba(10, 15, 26, 0.78);
-    border: 1px solid rgba(147, 197, 253, 0.55); display: grid; place-items: center; color: #fff;
-    backdrop-filter: blur(8px); box-shadow: 0 0 26px rgba(59, 130, 246, 0.45); pointer-events: none; transition: 0.2s;
-  }
+  .ext-play-btn { display: none !important; }
   .reel-card:hover .ext-play-btn { background: var(--accent, #3b82f6); transform: translate(-50%, -50%) scale(1.08); }
 
   #scTheaterOv {
@@ -840,14 +835,25 @@
   tOv.onclick = (e) => { if (e.target === tOv) closeTheater(); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTheater(); });
 
-    const track = document.getElementById('videoTrack');
+const track = document.getElementById('videoTrack');
+  if (form && ratioSelect) {
+    form.addEventListener('submit', () => {
+      const urlInp = form.querySelector('input[type="text"], input[type="url"]');
+      const nameInp = form.querySelector('input[type="text"]');
+      const key = (urlInp && urlInp.value.trim()) || (nameInp && nameInp.value.trim());
+      if (key) {
+        ratioMap[key] = ratioSelect.value;
+        localStorage.setItem(RATIO_KEY, JSON.stringify(ratioMap));
+      }
+    }, true);
+  }
+
   function upgradeCards() {
     if (!track) return;
     const rows = Array.from(document.querySelectorAll('.saved-row span, .admin-item span')).map(s => s.textContent.trim());
-    const cfgRaw = document.getElementById('cfg');
     let cfgVideos = [];
     try {
-      const saved = localStorage.getItem('studioCutCfgV29') || (cfgRaw ? cfgRaw.textContent : '');
+      const saved = localStorage.getItem('studioCutCfgV29') || (document.getElementById('cfg') ? document.getElementById('cfg').textContent : '');
       if (saved) cfgVideos = JSON.parse(saved).videos || [];
     } catch (e) {}
 
@@ -856,21 +862,36 @@
       card.dataset.upgraded = '1';
 
       const vidData = cfgVideos[i] || {};
-      const label = vidData.name || rows[i] || '';
-      const rClass = ratioMap[label] || 'ratio-916';
-      card.classList.add(rClass);
-
       const vid = card.querySelector('video');
       const rawSrc = vidData.url || (vid ? (vid.getAttribute('src') || '') : '');
-      const parsed = parseVideoLink(rawSrc);
-      const playSvg = '<div class="ext-play-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>';
+      const label = vidData.name || rows[i] || '';
 
+      const autoRatio = /\/shorts\/|\/clip/i.test(rawSrc) ? 'ratio-916' : 'ratio-169';
+      const rClass = ratioMap[rawSrc] || ratioMap[label] || vidData.ratio || autoRatio;
+
+      card.classList.remove('ratio-916', 'ratio-169');
+      card.classList.add(rClass);
+
+      const parsed = parseVideoLink(rawSrc);
       if (parsed.type === 'iframe') {
         if (parsed.thumb) {
-          card.innerHTML = '<img src="' + parsed.thumb + '" alt="" onerror="this.style.display=\'none\'">' + playSvg;
+          card.innerHTML = '<img src="' + parsed.thumb + '" alt="" onerror="this.style.display=\'none\'">';
         } else {
-          card.innerHTML = '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>' + playSvg;
+          card.innerHTML = '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>';
         }
+      } else if (vid) {
+        vid.removeAttribute('controls');
+        vid.muted = true;
+        if (rawSrc && !rawSrc.startsWith('blob:')) vid.src = rawSrc + '#t=0.1';
+      }
+
+      card.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openTheater(parsed, rClass);
+      }, true);
+    });
+  }
       } else if (vid) {
         vid.removeAttribute('controls');
         vid.muted = true;
