@@ -723,39 +723,37 @@
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  function parseVideoLink(url) {
+   function parseVideoLink(url) {
     if (!url) return { type: 'none' };
-    const s = String.fromCharCode(47);
-    const h = 'https:' + s + s;
-    const clean = d => d.replace(/^https?:\/+/, '');
+    const slash = String.fromCharCode(47);
+    const proto = 'https:' + slash + slash;
     let m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
     if (m) return {
       type: 'iframe',
-      embed: h + clean('https://youtube.com') + s + 'embed' + s + m[1] + '?autoplay=1&rel=0',
-      thumb: h + clean('https://ytimg.com') + s + 'vi' + s + m[1] + s + 'hqdefault.jpg',
+      embed: proto + ['www.youtube.com', 'embed', m[1]].join(slash) + '?autoplay=1&rel=0',
+      thumb: proto + ['i.ytimg.com', 'vi', m[1], 'hqdefault.jpg'].join(slash),
       host: 'YouTube'
     };
     m = url.match(/kinescope\.io\/(?:embed\/)?([a-zA-Z0-9-]+)/);
     if (m) return {
       type: 'iframe',
-      embed: h + clean('kinescope.io') + s + 'embed' + s + m[1] + '?autoplay=1',
+      embed: proto + ['kinescope.io', 'embed', m[1]].join(slash) + '?autoplay=1',
       host: 'Kinescope'
     };
     m = url.match(/vk(?:video\.ru|\.com)\/(?:video|clip)(-?\d+)_(\d+)/);
     if (m) return {
       type: 'iframe',
-      embed: h + clean('vk.com') + s + 'video_ext.php?oid=' + m[1] + '&id=' + m[2] + '&autoplay=1',
+      embed: proto + ['vk.com', 'video_ext.php'].join(slash) + '?oid=' + m[1] + '&id=' + m[2] + '&autoplay=1',
       host: 'VK Видео'
     };
     m = url.match(/rutube\.ru\/(?:video|shorts|play\/embed)\/([a-zA-Z0-9]+)/);
     if (m) return {
       type: 'iframe',
-      embed: h + clean('rutube.ru') + s + 'play' + s + 'embed' + s + m[1] + '?autoplay=1',
+      embed: proto + ['rutube.ru', 'play', 'embed', m[1]].join(slash) + '?autoplay=1',
       host: 'Rutube'
     };
     return { type: 'video', src: url, host: 'MP4' };
   }
-
 
 
 
