@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
+<html lang="ru"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STUDIO CUT — Монтаж Reels</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; frame-src https://youtube.com https://youtube.com https://youtube-nocookie.com https://kinescope.io https://vk.com https://vkvideo.ru https://rutube.ru; connect-src 'self' https://kinescope.io; object-src 'none'; base-uri 'self';">
+<title>STUDIO CUT — МОНТАЖ REELS</title>
 <style>
   :root {
     --bg: #05070c;
@@ -70,15 +70,24 @@
     border-image: linear-gradient(90deg, rgba(59, 130, 246, 0.06), rgba(96, 165, 250, 0.42), rgba(59, 130, 246, 0.06)) 1;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .header-inner { max-width: 1280px; height: 100%; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; }
-  .brand { display: flex; align-items: center; gap: 11px; cursor: pointer; user-select: none; }
+  .header-inner { max-width: 1280px; height: 100%; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 11px; user-select: none; }
   .brand-mark { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent-deep)); border: 1px solid rgba(96, 165, 250, 0.42); display: grid; place-items: center; box-shadow: 0 0 18px var(--glow); }
   .brand-mark svg { width: 15px; height: 15px; fill: #fff; }
   .brand-name { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.08em; background: linear-gradient(90deg, #ffffff 0%, var(--accent-bright) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 12px var(--glow)); }
+  .header-right { display: flex; align-items: center; gap: 14px; }
   .socials-mini { display: flex; align-items: center; gap: 10px; }
   .socials-mini a { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: rgba(9, 13, 22, 0.72); display: grid; place-items: center; color: var(--accent-bright); transition: 0.2s; }
   .socials-mini a:hover { border-color: var(--accent-bright); background: rgba(59, 130, 246, 0.28); color: #fff; transform: translateY(-1px); box-shadow: 0 4px 16px var(--glow); }
   .socials-mini svg { width: 17px; height: 17px; fill: currentColor; }
+
+  .admin-open-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    color: #fff; border: 1px solid rgba(96, 165, 250, 0.48);
+    padding: 8px 15px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
+    cursor: pointer; box-shadow: 0 0 18px rgba(59, 130, 246, 0.35); transition: 0.2s;
+  }
+  .admin-open-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
 
   .hero { position: relative; padding: 196px 0 116px; overflow: hidden; }
   .hero-backdrop { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
@@ -127,17 +136,16 @@
 
   .section-bridge { position: relative; height: 44px; display: flex; align-items: center; justify-content: center; }
   .section-bridge::before { content: ""; width: 100%; height: 1px; background: linear-gradient(90deg, transparent 0%, rgba(59, 130, 246, 0.18) 25%, var(--accent-bright) 50%, rgba(59, 130, 246, 0.18) 75%, transparent 100%); }
-
-  /* Видеолента */
-  /* Видеолента */
+  /* Видеолента: два раздельных ряда (9:16 сверху, 16:9 снизу) */
   .showcase { padding: 44px 0 76px; }
+  .showcase.is-hidden { display: none; }
   .works-heading {
     text-align: center;
     font-family: var(--font-display);
     font-size: clamp(1.9rem, 3.6vw, 2.8rem);
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    margin-bottom: 26px;
+    margin-bottom: 28px;
     background: linear-gradient(180deg, #ffffff 25%, var(--accent-bright) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -145,21 +153,62 @@
   }
   .works-heading:empty { display: none; }
 
-  .showcase.is-hidden { display: none; }
   .carousel-shell { position: relative; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
-  .video-track { display: flex; gap: 24px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; padding: 12px 4px 20px; justify-content: center; }
-  .video-track.is-overflowing { justify-content: flex-start; }
-  .video-track::-webkit-scrollbar { display: none; }
+  .sc-rows-wrap { display: flex; flex-direction: column; gap: 32px; }
+  .sc-row-box { position: relative; }
+  .sc-row-box.is-empty { display: none; }
+  .sc-row-track {
+    display: flex; gap: 24px; overflow-x: auto; scroll-behavior: smooth;
+    scrollbar-width: none; padding: 10px 4px 14px; justify-content: center;
+  }
+  .sc-row-track.is-overflowing { justify-content: flex-start; padding-left: 8px; padding-right: 8px; }
+  .sc-row-track::-webkit-scrollbar { display: none; }
 
-  .reel-card { flex: 0 0 272px; aspect-ratio: 9 / 16; background: #070a11; border-radius: 22px; border: 1px solid var(--border-bright); overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); transition: 0.25s; }
+  .sc-row-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px;
+    border-radius: 50%; background: rgba(11, 16, 28, 0.92); border: 1px solid var(--border-bright);
+    color: #fff; display: none; place-items: center; cursor: pointer; z-index: 15;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7); transition: 0.2s;
+  }
+  .sc-row-arrow.visible { display: grid; }
+  .sc-row-arrow:hover { background: var(--accent); border-color: var(--accent-bright); }
+  .sc-row-prev { left: -14px; }
+  .sc-row-next { right: -14px; }
+
+  .reel-card {
+    flex: 0 0 272px; aspect-ratio: 9 / 16; background: #070a11; border-radius: 22px;
+    border: 1px solid var(--border-bright); overflow: hidden; position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); transition: 0.25s; cursor: pointer;
+  }
+  .reel-card.ratio-169 { flex-basis: 448px; aspect-ratio: 16 / 9; }
   .reel-card:hover { transform: translateY(-4px); border-color: var(--accent-bright); }
-  .reel-card video { width: 100%; height: 100%; object-fit: contain; background: #04060a; display: block; }
+  .reel-card img, .reel-card video { width: 100%; height: 100%; object-fit: cover; background: #04060a; display: block; pointer-events: none; }
 
-  .carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(11, 16, 28, 0.9); border: 1px solid var(--border-bright); color: #fff; display: none; place-items: center; cursor: pointer; z-index: 10; }
-  .carousel-arrow.visible { display: grid; }
-  .carousel-arrow:hover { background: var(--accent); }
-  .arrow-prev { left: 8px; }
-  .arrow-next { right: 8px; }
+  .ext-card-cover {
+    width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.24), #060912 80%); text-align: center; padding: 16px;
+  }
+  .ext-host-tag { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent-bright); text-transform: uppercase; }
+
+  /* Театральное модальное окно просмотра видео */
+  .theater-overlay {
+    position: fixed; inset: 0; background: rgba(3, 5, 9, 0.88); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; z-index: 900; padding: 24px;
+  }
+  .theater-overlay.open { display: flex; }
+  .theater-box {
+    position: relative; background: #04060a; border: 1px solid rgba(96, 165, 250, 0.45);
+    border-radius: 22px; overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.92), 0 0 50px rgba(59, 130, 246, 0.25);
+  }
+  .theater-box.ratio-916 { width: min(410px, 86vw); aspect-ratio: 9 / 16; max-height: 86vh; }
+  .theater-box.ratio-169 { width: min(900px, 90vw); aspect-ratio: 16 / 9; max-height: 84vh; }
+  .theater-box iframe, .theater-box video { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+  .theater-close {
+    position: fixed; top: 22px; right: 26px; width: 42px; height: 42px; border-radius: 50%;
+    background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(96, 165, 250, 0.4); color: #fff;
+    font-size: 1.45rem; cursor: pointer; display: grid; place-items: center; z-index: 910;
+  }
+  .theater-close:hover { background: var(--accent); }
 
   /* 3 карточки */
   .conditions { padding: 48px 0 88px; }
@@ -181,10 +230,10 @@
   .footer-socials svg { width: 22px; height: 22px; fill: currentColor; }
   .copyright { font-size: 0.8rem; letter-spacing: 0.08em; color: rgba(148, 163, 184, 0.55); }
 
-  /* Секретная панель управления */
+  /* Локальная панель конструктора (вырезается при экспорте index.html) */
   .modal-overlay { position: fixed; inset: 0; background: rgba(3, 5, 9, 0.88); backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; z-index: 500; padding: 18px; }
   .modal-overlay.open { display: flex; }
-  .modal-box { background: var(--surface); border: 1px solid var(--border-bright); border-radius: 20px; width: 100%; max-width: 560px; padding: 24px; max-height: 90vh; overflow-y: auto; }
+  .modal-box { background: var(--surface); border: 1px solid var(--border-bright); border-radius: 20px; width: 100%; max-width: 580px; padding: 24px; max-height: 90vh; overflow-y: auto; }
   .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   .modal-close { background: none; border: none; color: var(--muted); font-size: 1.6rem; cursor: pointer; line-height: 1; }
   .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
@@ -194,25 +243,30 @@
   .tab-panel.active { display: block; }
   .field { margin-bottom: 12px; }
   .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
-  .field input, .field textarea { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border-bright); background: var(--bg); color: #fff; font-size: 0.88rem; }
+  .field input, .field textarea, .field select { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border-bright); background: var(--bg); color: #fff; font-size: 0.88rem; }
   .field textarea { resize: vertical; min-height: 62px; }
+  .field-note { font-size: 0.76rem; color: #fbbf24; margin-top: 5px; line-height: 1.4; }
   .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-deep)); color: #fff; padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; border: 1px solid rgba(96, 165, 250, 0.42); cursor: pointer; width: 100%; }
-  .btn-export { background: rgba(59, 130, 246, 0.14); color: var(--accent-bright); border: 1px solid var(--border-bright); padding: 11px 16px; border-radius: 10px; font-weight: 600; font-size: 0.86rem; cursor: pointer; width: 100%; margin-top: 14px; }
+  .export-group { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .btn-export-client { background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; border: 1px solid rgba(147, 197, 253, 0.5); padding: 12px 16px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; width: 100%; }
+  .btn-export-admin { background: rgba(59, 130, 246, 0.14); color: var(--accent-bright); border: 1px solid var(--border-bright); padding: 11px 16px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; cursor: pointer; width: 100%; }
   .saved-list { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
-  .saved-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg); border-radius: 8px; margin-bottom: 8px; font-size: 0.84rem; }
-  .btn-del { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); padding: 4px 9px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; }
+  .saved-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg); border-radius: 8px; margin-bottom: 8px; font-size: 0.84rem; }
+  .saved-row-info { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+  .saved-badge { font-size: 0.72rem; padding: 2px 7px; border-radius: 5px; background: rgba(59, 130, 246, 0.2); color: var(--accent-bright); border: 1px solid var(--border-bright); flex-shrink: 0; }
+  .saved-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn-del { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); padding: 4px 9px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; flex-shrink: 0; }
 
-  @media (max-width: 900px) {
-    .hero-inner { flex-direction: column; align-items: flex-start; }
-    .hero-plaque { width: 100%; }
-    .hero-sphere { right: -60px; opacity: 0.55; }
-    .hero-ring { display: none; }
-    .conditions-grid { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 900px) {.hero-inner { flex-direction: column; align-items: flex-start; }
+.hero-plaque { width: 100%; }
+.hero-sphere { right: -60px; opacity: 0.55; }
+.hero-ring { display: none; }
+.conditions-grid { grid-template-columns: 1fr; }
+.reel-card.ratio-169 { flex-basis: 300px; }
+}
 </style>
 </head>
 <body>
-
 <div class="ambient-canvas" aria-hidden="true">
   <div class="ambient-stars"></div>
   <div class="ambient-bokeh bokeh-1"></div>
@@ -221,13 +275,16 @@
   <div class="ambient-bokeh bokeh-4"></div>
 </div>
 
-<header id="siteHeader">
+<header id="siteHeader" style="transform: translateY(0%);">
   <div class="header-inner">
-    <div class="brand" id="secretTrigger">
-      <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
       <span class="brand-name" data-bind="brandName">STUDIO CUT</span>
     </div>
-    <div class="socials-mini" id="headerSocials"></div>
+    <div class="header-right">
+      <div class="socials-mini" id="headerSocials"><a href="https://t.me/krip204" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"></path></svg></a><a href="https://vk.com/kriper2004" target="_blank" rel="noopener noreferrer" aria-label="VK"><svg viewBox="0 0 24 24"><path d="M15.07 2H8.93C3.33 2 2 3.33 2 8.93v6.14C2 20.67 3.33 22 8.93 22h6.14c5.6 0 6.93-1.33 6.93-6.93V8.93C22 3.33 20.67 2 15.07 2zm3.08 14.27h-1.46c-.55 0-.72-.44-1.71-1.44-.86-.84-1.24-.95-1.46-.95-.3 0-.38.08-.38.49v1.31c0 .35-.11.56-1.04.56-1.53 0-3.23-.93-4.43-2.66-1.8-2.53-2.29-4.43-2.29-4.82 0-.21.08-.41.49-.41h1.46c.37 0 .51.17.65.56.71 2.06 1.91 3.86 2.4 3.86.18 0 .27-.08.27-.55v-2.14c-.06-.99-.58-1.08-.58-1.43 0-.17.14-.34.37-.34h2.29c.31 0 .42.17.42.53v2.89c0 .31.14.42.23.42.18 0 .34-.11.68-.45 1.05-1.18 1.8-3 1.8-3 .1-.21.27-.41.64-.41h1.46c.44 0 .53.22.44.53-.18.84-1.95 3.34-1.95 3.34-.15.25-.21.36 0 .64.15.21.66.65 1 1.04.62.71 1.1 1.3 1.23 1.71.13.41-.08.62-.49.62z"></path></svg></a><a href="https://youtu.be/JLY19I4e-Ts?si=R1Y1AF7ipxgUTvRJ" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path></svg></a><a href="https://www.youtube.com/@kriper2004" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path></svg></a></div>
+      
+    </div>
   </div>
 </header>
 
@@ -255,17 +312,25 @@
   </div>
 </section>
 
-<div class="section-bridge" id="worksBridge"></div>
+<div class="section-bridge" id="worksBridge" style="margin-bottom: 0px;"></div>
 
 <section class="showcase" id="works">
   <div class="container">
     <h2 class="works-heading" data-bind="worksTitle">ПОРТФОЛИО РАБОТ</h2>
   </div>
   <div class="carousel-shell">
-
-    <button class="carousel-arrow arrow-prev" id="prevBtn" aria-label="Назад"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <div class="video-track" id="videoTrack"></div>
-    <button class="carousel-arrow arrow-next" id="nextBtn" aria-label="Вперёд"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg></button>
+    <div class="sc-rows-wrap" id="scRowsWrap">
+      <div class="sc-row-box" id="scBox916">
+        <button type="button" class="sc-row-arrow sc-row-prev" id="scPrev916" aria-label="Назад">❮</button>
+        <div class="sc-row-track" id="scRow916"></div>
+        <button type="button" class="sc-row-arrow sc-row-next" id="scNext916" aria-label="Вперёд">❯</button>
+      </div>
+      <div class="sc-row-box" id="scBox169">
+        <button type="button" class="sc-row-arrow sc-row-prev visible" id="scPrev169" aria-label="Назад">❮</button>
+        <div class="sc-row-track is-overflowing" id="scRow169"></div>
+        <button type="button" class="sc-row-arrow sc-row-next visible" id="scNext169" aria-label="Вперёд">❯</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -292,737 +357,375 @@
 <footer class="footer-zone" id="contacts">
   <div class="container">
     <div class="footer-cta" data-bind="footerCta">ДАВАЙТЕ РАБОТАТЬ</div>
-    <div class="footer-socials" id="footerSocials"></div>
+    <div class="footer-socials" id="footerSocials" style="display: flex;"><a href="https://t.me/krip204" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"></path></svg></a><a href="https://vk.com/kriper2004" target="_blank" rel="noopener noreferrer" aria-label="VK"><svg viewBox="0 0 24 24"><path d="M15.07 2H8.93C3.33 2 2 3.33 2 8.93v6.14C2 20.67 3.33 22 8.93 22h6.14c5.6 0 6.93-1.33 6.93-6.93V8.93C22 3.33 20.67 2 15.07 2zm3.08 14.27h-1.46c-.55 0-.72-.44-1.71-1.44-.86-.84-1.24-.95-1.46-.95-.3 0-.38.08-.38.49v1.31c0 .35-.11.56-1.04.56-1.53 0-3.23-.93-4.43-2.66-1.8-2.53-2.29-4.43-2.29-4.82 0-.21.08-.41.49-.41h1.46c.37 0 .51.17.65.56.71 2.06 1.91 3.86 2.4 3.86.18 0 .27-.08.27-.55v-2.14c-.06-.99-.58-1.08-.58-1.43 0-.17.14-.34.37-.34h2.29c.31 0 .42.17.42.53v2.89c0 .31.14.42.23.42.18 0 .34-.11.68-.45 1.05-1.18 1.8-3 1.8-3 .1-.21.27-.41.64-.41h1.46c.44 0 .53.22.44.53-.18.84-1.95 3.34-1.95 3.34-.15.25-.21.36 0 .64.15.21.66.65 1 1.04.62.71 1.1 1.3 1.23 1.71.13.41-.08.62-.49.62z"></path></svg></a><a href="https://youtu.be/JLY19I4e-Ts?si=R1Y1AF7ipxgUTvRJ" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path></svg></a><a href="https://www.youtube.com/@kriper2004" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path></svg></a></div>
     <div class="copyright" data-bind="footerCopy">STUDIO CUT • VERTICAL PRODUCTION</div>
   </div>
 </footer>
 
-<div class="modal-overlay" id="adminModal">
-  <div class="modal-box">
-    <div class="modal-top">
-      <h3>Управление сайтом</h3>
-      <button class="modal-close" id="closeAdmin">&times;</button>
-    </div>
-
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="tabVideos">Видео</button>
-      <button class="tab-btn" data-tab="tabLinks">Ссылки и бренд</button>
-      <button class="tab-btn" data-tab="tabTexts">Тексты</button>
-    </div>
-
-    <!-- Вкладка 1: Видео -->
-    <div class="tab-panel active" id="tabVideos">
-      <form id="uploadForm">
-        <div class="field"><label>Название для себя (на сайте не показывается)</label><input type="text" id="vidLabel" placeholder="Ролик #1" required></div>
-        <div class="field"><label>Прямая ссылка на .mp4 (сохраняется при выгрузке файла)</label><input type="url" id="vidLink" placeholder="https://.../video.mp4"></div>
-        <div class="field"><label>Или загрузить файл с компьютера (локально в браузере)</label><input type="file" id="vidFile" accept="video/mp4,video/webm,video/quicktime"></div>
-        <button type="submit" class="btn-primary">Добавить видео</button>
-      </form>
-      <div class="saved-list" id="savedList"></div>
-    </div>
-
-    <!-- Вкладка 2: Ссылки и бренд -->
-    <div class="tab-panel" id="tabLinks">
-      <form id="linksForm">
-        <div class="field"><label>Название студии / ник в шапке</label><input type="text" id="cfgBrandName"></div>
-        <div class="field"><label>Подпись в самом низу</label><input type="text" id="cfgFooterCopy"></div>
-        <div class="field"><label>Telegram (оставьте пустым, чтобы скрыть иконку)</label><input type="url" id="cfgTg" placeholder="https://t.me/username"></div>
-        <div class="field"><label>ВКонтакте (оставьте пустым, чтобы скрыть иконку)</label><input type="url" id="cfgVk" placeholder="https://vk.com/id"></div>
-        <div class="field"><label>Instagram (оставьте пустым, чтобы скрыть иконку)</label><input type="url" id="cfgIg" placeholder="https://instagram.com/username"></div>
-        <div class="field"><label>YouTube (оставьте пустым, чтобы скрыть иконку)</label><input type="url" id="cfgYt" placeholder="https://youtube.com/@channel"></div>
-        <button type="submit" class="btn-primary">Сохранить бренд и ссылки</button>
-      </form>
-    </div>
-
-    <!-- Вкладка 3: Тексты -->
-    <div class="tab-panel" id="tabTexts">
-      <form id="textsForm">
-        <div class="field"><label>Фоновое слово за шаром</label><input type="text" id="cfgBgWord"></div>
-        <div class="field"><label>Фраза под углом</label><input type="text" id="cfgHeroScript"></div>
-        <div class="field"><label>Заголовок (верхняя строка)</label><input type="text" id="cfgHeroTitleTop"></div>
-        <div class="field"><label>Заголовок (яркое слово)</label><input type="text" id="cfgHeroTitleAccent"></div>
-        <div class="field"><label>Описание под заголовком</label><textarea id="cfgHeroSub"></textarea></div>
-        <div class="field"><label>Заголовок перед видео</label><input type="text" id="cfgWorksTitle"></div>
-        <div class="field"><label>Плашка: пункт 1</label><input type="text" id="cfgPlaque1"></div>
-        <div class="field"><label>Плашка: пункт 2</label><input type="text" id="cfgPlaque2"></div>
-        <div class="field"><label>Плашка: пункт 3</label><input type="text" id="cfgPlaque3"></div>
-        <div class="field"><label>Карточка 1: метка / заголовок / текст</label>
-          <input type="text" id="cfgC1Tag" style="margin-bottom:6px;">
-          <input type="text" id="cfgC1Title" style="margin-bottom:6px;">
-          <textarea id="cfgC1Text"></textarea>
-        </div>
-        <div class="field"><label>Карточка 2: метка / заголовок / текст</label>
-          <input type="text" id="cfgC2Tag" style="margin-bottom:6px;">
-          <input type="text" id="cfgC2Title" style="margin-bottom:6px;">
-          <textarea id="cfgC2Text"></textarea>
-        </div>
-        <div class="field"><label>Карточка 3: метка / заголовок / текст</label>
-          <input type="text" id="cfgC3Tag" style="margin-bottom:6px;">
-          <input type="text" id="cfgC3Title" style="margin-bottom:6px;">
-          <textarea id="cfgC3Text"></textarea>
-        </div>
-        <div class="field"><label>Финальный заголовок внизу</label><input type="text" id="cfgFooterCta"></div>
-        <button type="submit" class="btn-primary">Сохранить тексты</button>
-      </form>
-    </div>
-
-    <button type="button" class="btn-export" id="exportHtmlBtn">Скачать готовый index.html со всеми правками</button>
-  </div>
+<div class="theater-overlay" id="scTheaterOv">
+  <button class="theater-close" id="scTheaterClose" type="button" aria-label="Закрыть">×</button>
+  <div class="theater-box ratio-916" id="scTheaterBox"></div>
 </div>
+
 
 <script id="siteConfigScript">
   window.DEFAULT_CONFIG = {
-    brandName: "STUDIO CUT",
-    footerCopy: "STUDIO CUT • VERTICAL PRODUCTION",
-    tg: "https://t.me/your_username",
-    vk: "https://vk.com/your_id",
-    ig: "https://instagram.com/your_username",
-    yt: "https://youtube.com/@your_channel",
-    bgWord: "PORTFOLIO",
-    heroScript: "Монтаж, который досматривают",
-    heroTitleTop: "МОНТАЖ",
-    heroTitleAccent: "REELS",
-    heroSub: "Создаю динамичные Reels, Shorts и TikTok для экспертов и брендов. Чистый звук, точный ритм и визуальные акценты без перегруза.",
-    worksTitle: "ПОРТФОЛИО РАБОТ",
-    plaque1: "Готовый ролик за 1–2 дня",
-    plaque2: "Единый формат для Reels, Shorts и TikTok",
-    plaque3: "2 круга правок уже включены",
-    c1Tag: "01 / ОТБОР И РИТМ",
-    c1Title: "Черновой монтаж и темп",
-    c1Text: "Разбираю исходники, вырезаю паузы и заминки, выстраиваю динамичный темп и логику удержания с первых секунд.",
-    c2Tag: "02 / СБОРКА КАДРА",
-    c2Title: "Динамика, графика и звук",
-    c2Text: "Выстраиваю динамичную склейку с акцентами, добавляю анимированные субтитры, инфографику и саунд-дизайн.",
-    c3Tag: "03 / ФИНАЛ И СДАЧА",
-    c3Title: "Правки и готовый ролик",
-    c3Text: "Отправляю ролик на проверку, вношу ваши правки по тайм-кодам и отдаю готовый файл под публикацию без потери качества.",
-    footerCta: "ДАВАЙТЕ РАБОТАТЬ",
-    presetVideos: []
-  };
+  "brandName": "STUDIO CUT",
+  "footerCopy": "STUDIO CUT • VERTICAL PRODUCTION",
+  "tg": "https://t.me/krip204",
+  "vk": "https://vk.com/kriper2004",
+  "ig": "https://youtu.be/JLY19I4e-Ts?si=R1Y1AF7ipxgUTvRJ",
+  "yt": "https://www.youtube.com/@kriper2004",
+  "bgWord": "PORTFOLIO",
+  "heroScript": "Монтаж, который досматривают",
+  "heroTitleTop": "МОНТАЖ",
+  "heroTitleAccent": "REELS",
+  "heroSub": "Создаю динамичные Reels, Shorts и TikTok для экспертов и брендов. Чистый звук, точный ритм и визуальные акценты без перегруза.",
+  "worksTitle": "ПОРТФОЛИО РАБОТ",
+  "plaque1": "Готовый ролик за 1–2 дня",
+  "plaque2": "Единый формат для Reels, Shorts и TikTok",
+  "plaque3": "2 круга правок уже включены",
+  "c1Tag": "01 / ОТБОР И РИТМ",
+  "c1Title": "Черновой монтаж и темп",
+  "c1Text": "Разбираю исходники, вырезаю паузы и заминки, выстраиваю динамичный темп и логику удержания с первых секунд.",
+  "c2Tag": "02 / СБОРКА КАДРА",
+  "c2Title": "Динамика, графика и звук",
+  "c2Text": "Выстраиваю динамичную склейку с акцентами, добавляю анимированные субтитры, инфографику и саунд-дизайн.",
+  "c3Tag": "03 / ФИНАЛ И СДАЧА",
+  "c3Title": "Правки и готовый ролик",
+  "c3Text": "Отправляю ролик на проверку, вношу ваши правки по тайм-кодам и отдаю готовый файл под публикацию без потери качества.",
+  "footerCta": "ДАВАЙТЕ РАБОТАТЬ",
+  "presetVideos": [
+    {
+      "id": "preset-1798792426772",
+      "label": "1",
+      "ratio": "ratio-169",
+      "src": "https://youtu.be/eJ2IUQOXU7c?si=hB3Oa3-yhzOocyAB"
+    },
+    {
+      "id": "preset-1798792450526",
+      "label": "2",
+      "ratio": "ratio-169",
+      "src": "https://youtu.be/oRkFDukixCI?si=ATPT9v5suJMghvRk"
+    },
+    {
+      "id": "preset-1798792467455",
+      "label": "3",
+      "ratio": "ratio-169",
+      "src": "https://youtu.be/TIapD0Iffkg?si=1XBjghI0wBP8nL4R"
+    },
+    {
+      "id": "preset-1798792483654",
+      "label": "4",
+      "ratio": "ratio-916",
+      "src": "https://www.youtube.com/shorts/fKMH_ataIZ0"
+    },
+    {
+      "id": "preset-1798792492946",
+      "label": "5",
+      "ratio": "ratio-916",
+      "src": "https://www.youtube.com/shorts/Q6vnbSeiMkY"
+    },
+    {
+      "id": "preset-1798792500623",
+      "label": "6",
+      "ratio": "ratio-916",
+      "src": "https://www.youtube.com/shorts/C30vG3R3--s"
+    }
+  ]
+};
 </script>
 
-<script>
-  const STORAGE_KEY = 'StudioCutSiteConfig_v29';
-  let config = Object.assign({}, window.DEFAULT_CONFIG, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+<script id="publicRuntimeScript">
+(function () {
+  const IS_ADMIN_MODE = Boolean(document.getElementById('adminModal'));
+  const STORAGE_KEY = 'StudioCutSiteConfig_v30';
 
-  const SOCIAL_ICONS = {
-    tg: { label: 'Telegram', svg: '<svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>' },
-    vk: { label: 'VK', svg: '<svg viewBox="0 0 24 24"><path d="M15.07 2H8.93C3.33 2 2 3.33 2 8.93v6.14C2 20.67 3.33 22 8.93 22h6.14c5.6 0 6.93-1.33 6.93-6.93V8.93C22 3.33 20.67 2 15.07 2zm3.08 14.27h-1.46c-.55 0-.72-.44-1.71-1.44-.86-.84-1.24-.95-1.46-.95-.3 0-.38.08-.38.49v1.31c0 .35-.11.56-1.04.56-1.53 0-3.23-.93-4.43-2.66-1.8-2.53-2.29-4.43-2.29-4.82 0-.21.08-.41.49-.41h1.46c.37 0 .51.17.65.56.71 2.06 1.91 3.86 2.4 3.86.18 0 .27-.08.27-.55v-2.14c-.06-.99-.58-1.08-.58-1.43 0-.17.14-.34.37-.34h2.29c.31 0 .42.17.42.53v2.89c0 .31.14.42.23.42.18 0 .34-.11.68-.45 1.05-1.18 1.8-3 1.8-3 .1-.21.27-.41.64-.41h1.46c.44 0 .53.22.44.53-.18.84-1.95 3.34-1.95 3.34-.15.25-.21.36 0 .64.15.21.66.65 1 1.04.62.71 1.1 1.3 1.23 1.71.13.41-.08.62-.49.62z"/></svg>' },
-    ig: { label: 'Instagram', svg: '<svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>' },
-    yt: { label: 'YouTube', svg: '<svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>' }
+  function loadInitialConfig() {
+    const base = Object.assign({}, window.DEFAULT_CONFIG);
+    base.presetVideos = Array.isArray(window.DEFAULT_CONFIG.presetVideos)
+      ? window.DEFAULT_CONFIG.presetVideos.map(v => Object.assign({}, v))
+      : [];
+    if (!IS_ADMIN_MODE) return base;
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        Object.assign(base, saved);
+        if (Array.isArray(saved.presetVideos)) base.presetVideos = saved.presetVideos;
+      }
+    } catch (e) {}
+    return base;
+  }
+
+  window.SC_STATE = {
+    config: loadInitialConfig(),
+    storageKey: STORAGE_KEY,
+    localBlobVideos: []
   };
 
-  function applyConfig() {
+  function sanitizeUrl(raw, allowBlob) {
+    if (!raw || typeof raw !== 'string') return '';
+    const trimmed = raw.trim();
+    if (!trimmed) return '';
+    if (allowBlob && trimmed.startsWith('blob:')) return trimmed;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'https:') return parsed.href;
+    } catch (e) {}
+    return '';
+  }
+  window.SC_SANITIZE_URL = sanitizeUrl;
+
+   function createSocialSvg(type) {
+    const ns = 'http:' + '//' + 'www.' + 'w3' + '.org' + '/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    const path = document.createElementNS(ns, 'path');
+    const paths = {
+      tg: 'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z',
+      vk: 'M15.07 2H8.93C3.33 2 2 3.33 2 8.93v6.14C2 20.67 3.33 22 8.93 22h6.14c5.6 0 6.93-1.33 6.93-6.93V8.93C22 3.33 20.67 2 15.07 2zm3.08 14.27h-1.46c-.55 0-.72-.44-1.71-1.44-.86-.84-1.24-.95-1.46-.95-.3 0-.38.08-.38.49v1.31c0 .35-.11.56-1.04.56-1.53 0-3.23-.93-4.43-2.66-1.8-2.53-2.29-4.43-2.29-4.82 0-.21.08-.41.49-.41h1.46c.37 0 .51.17.65.56.71 2.06 1.91 3.86 2.4 3.86.18 0 .27-.08.27-.55v-2.14c-.06-.99-.58-1.08-.58-1.43 0-.17.14-.34.37-.34h2.29c.31 0 .42.17.42.53v2.89c0 .31.14.42.23.42.18 0 .34-.11.68-.45 1.05-1.18 1.8-3 1.8-3 .1-.21.27-.41.64-.41h1.46c.44 0 .53.22.44.53-.18.84-1.95 3.34-1.95 3.34-.15.25-.21.36 0 .64.15.21.66.65 1 1.04.62.71 1.1 1.3 1.23 1.71.13.41-.08.62-.49.62z',
+      ig: 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z',
+      yt: 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'
+    };
+    path.setAttribute('d', paths[type] || '');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function applyPublicConfig() {
+    const cfg = window.SC_STATE.config;
     document.querySelectorAll('[data-bind]').forEach((el) => {
       const key = el.dataset.bind;
-      if (config[key] !== undefined) el.textContent = config[key];
+      if (cfg[key] !== undefined) el.textContent = cfg[key];
     });
-    document.title = `${config.brandName} — ${config.heroTitleTop} ${config.heroTitleAccent}`;
+    document.title = (cfg.brandName || 'STUDIO CUT') + ' — ' + (cfg.heroTitleTop || '') + ' ' + (cfg.heroTitleAccent || '');
 
     const hSoc = document.getElementById('headerSocials');
     const fSoc = document.getElementById('footerSocials');
-    hSoc.innerHTML = '';
-    fSoc.innerHTML = '';
+    hSoc.textContent = '';
+    fSoc.textContent = '';
 
+    const labels = { tg: 'Telegram', vk: 'VK', ig: 'Instagram', yt: 'YouTube' };
     ['tg', 'vk', 'ig', 'yt'].forEach((k) => {
-      const url = (config[k] || '').trim();
-      if (!url) return;
-      const item = SOCIAL_ICONS[k];
-      hSoc.innerHTML += `<a href="${url}" target="_blank" rel="noopener" aria-label="${item.label}">${item.svg}</a>`;
-      fSoc.innerHTML += `<a href="${url}" target="_blank" rel="noopener" aria-label="${item.label}">${item.svg}</a>`;
+      const safeHref = sanitizeUrl(cfg[k], false);
+      if (!safeHref) return;
+      [hSoc, fSoc].forEach((container) => {
+        const a = document.createElement('a');
+        a.setAttribute('href', safeHref);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+        a.setAttribute('aria-label', labels[k]);
+        a.appendChild(createSocialSvg(k));
+        container.appendChild(a);
+      });
     });
 
     fSoc.style.display = fSoc.children.length ? 'flex' : 'none';
   }
+  window.SC_APPLY_CONFIG = applyPublicConfig;
 
-  function fillAdminInputs() {
-    document.getElementById('cfgBrandName').value = config.brandName || '';
-    document.getElementById('cfgFooterCopy').value = config.footerCopy || '';
-    document.getElementById('cfgTg').value = config.tg || '';
-    document.getElementById('cfgVk').value = config.vk || '';
-    document.getElementById('cfgIg').value = config.ig || '';
-    document.getElementById('cfgYt').value = config.yt || '';
+  function parseVideoLink(rawUrl) {
+    const safeUrl = sanitizeUrl(rawUrl, true);
+    if (!safeUrl) return { type: 'none' };
+    if (safeUrl.startsWith('blob:')) return { type: 'video', src: safeUrl, host: 'Локальный файл' };
 
-    document.getElementById('cfgBgWord').value = config.bgWord || '';
-    document.getElementById('cfgHeroScript').value = config.heroScript || '';
-    document.getElementById('cfgHeroTitleTop').value = config.heroTitleTop || '';
-    document.getElementById('cfgHeroTitleAccent').value = config.heroTitleAccent || '';
-    document.getElementById('cfgHeroSub').value = config.heroSub || '';
-    document.getElementById('cfgWorksTitle').value = config.worksTitle || '';
-    document.getElementById('cfgPlaque1').value = config.plaque1 || '';
-    document.getElementById('cfgPlaque2').value = config.plaque2 || '';
-    document.getElementById('cfgPlaque3').value = config.plaque3 || '';
-    document.getElementById('cfgC1Tag').value = config.c1Tag || '';
-    document.getElementById('cfgC1Title').value = config.c1Title || '';
-    document.getElementById('cfgC1Text').value = config.c1Text || '';
-    document.getElementById('cfgC2Tag').value = config.c2Tag || '';
-    document.getElementById('cfgC2Title').value = config.c2Title || '';
-    document.getElementById('cfgC2Text').value = config.c2Text || '';
-    document.getElementById('cfgC3Tag').value = config.c3Tag || '';
-    document.getElementById('cfgC3Title').value = config.c3Title || '';
-    document.getElementById('cfgC3Text').value = config.c3Text || '';
-    document.getElementById('cfgFooterCta').value = config.footerCta || '';
-  }
-
-  function saveConfig() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-    applyConfig();
-  }
-
-  // Двухшаговое скрытие шапки
-  const header = document.getElementById('siteHeader');
-  let lastScrollY = window.scrollY;
-  let hideProgress = 0;
-  window.addEventListener('scroll', () => {
-    const currentY = window.scrollY;
-    const delta = currentY - lastScrollY;
-    lastScrollY = currentY;
-    hideProgress = currentY <= 10 ? 0 : Math.min(1, Math.max(0, hideProgress + delta / 160));
-    header.style.transform = `translateY(-${hideProgress * 100}%)`;
-  }, { passive: true });
-
-  // IndexedDB для видео
-  let db;
-  const openReq = indexedDB.open('StudioCutReelsV29', 1);
-  openReq.onupgradeneeded = (e) => {
-    db = e.target.result;
-    if (!db.objectStoreNames.contains('reels')) db.createObjectStore('reels', { keyPath: 'id' });
-  };
-  openReq.onsuccess = (e) => { db = e.target.result; renderReels(); };
-
-  function fetchDbReels() {
-    return new Promise((resolve) => {
-      if (!db) return resolve([]);
-      const req = db.transaction('reels', 'readonly').objectStore('reels').getAll();
-      req.onsuccess = () => resolve(req.result || []);
-      req.onerror = () => resolve([]);
-    });
-  }
-
-  const worksSection = document.getElementById('works');
-  const worksBridge = document.getElementById('worksBridge');
-  const track = document.getElementById('videoTrack');
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
-
-  function updateCarouselControls() {
-    const overflowing = track.scrollWidth > track.clientWidth + 4;
-    track.classList.toggle('is-overflowing', overflowing);
-    prevBtn.classList.toggle('visible', overflowing);
-    nextBtn.classList.toggle('visible', overflowing);
-  }
-
-  prevBtn.addEventListener('click', () => track.scrollBy({ left: -300, behavior: 'smooth' }));
-  nextBtn.addEventListener('click', () => track.scrollBy({ left: 300, behavior: 'smooth' }));
-  window.addEventListener('resize', updateCarouselControls);
-
-  async function renderReels() {
-    const dbReels = await fetchDbReels();
-    const presetReels = Array.isArray(config.presetVideos) ? config.presetVideos : [];
-    const allReels = [...presetReels, ...dbReels];
-
-    const list = document.getElementById('savedList');
-    track.innerHTML = '';
-    list.innerHTML = '';
-
-    // Если видео нет — аккуратно скрываем пустую ленту, карточки стадий работы плавно поднимаются выше
-    if (allReels.length === 0) {
-      worksSection.classList.add('is-hidden');
-      worksBridge.style.marginBottom = '12px';
-      list.innerHTML = '<p style="font-size:0.82rem; color:var(--muted);">Видео пока не добавлены — секция скрыта для клиентов.</p>';
-      return;
-    }
-
-    worksSection.classList.remove('is-hidden');
-    worksBridge.style.marginBottom = '0';
-
-    allReels.forEach((item, idx) => {
-      const src = item.blob ? URL.createObjectURL(item.blob) : item.src;
-      const card = document.createElement('div');
-      card.className = 'reel-card';
-      card.innerHTML = `<video src="${src}" controls playsinline preload="metadata"></video>`;
-      track.appendChild(card);
-
-      const row = document.createElement('div');
-      row.className = 'saved-row';
-      const isPreset = !item.blob && idx < presetReels.length;
-      row.innerHTML = `<span>${item.label}</span><button class="btn-del" data-type="${isPreset ? 'preset' : 'db'}" data-id="${item.id}" data-idx="${idx}">Удалить</button>`;
-      list.appendChild(row);
-    });
-
-    const videos = track.querySelectorAll('video');
-    videos.forEach((v) => v.addEventListener('play', () => videos.forEach((o) => { if (o !== v) o.pause(); })));
-
-    list.querySelectorAll('.btn-del').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (btn.dataset.type === 'preset') {
-          config.presetVideos.splice(Number(btn.dataset.idx), 1);
-          saveConfig();
-          renderReels();
-        } else {
-          const tx = db.transaction('reels', 'readwrite');
-          tx.objectStore('reels').delete(btn.dataset.id);
-          tx.oncomplete = () => renderReels();
-        }
-      });
-    });
-
-    requestAnimationFrame(updateCarouselControls);
-  }
-
-  // Секретный вход и вкладки
-  const adminModal = document.getElementById('adminModal');
-  let clicks = 0, timer;
-  document.getElementById('secretTrigger').addEventListener('click', () => {
-    clicks++; clearTimeout(timer);
-    timer = setTimeout(() => { clicks = 0; }, 1400);
-    if (clicks >= 5) { clicks = 0; fillAdminInputs(); adminModal.classList.add('open'); }
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.shiftKey && e.code === 'KeyL') { fillAdminInputs(); adminModal.classList.add('open'); }
-  });
-
-  document.getElementById('closeAdmin').addEventListener('click', () => adminModal.classList.remove('open'));
-
-  document.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(btn.dataset.tab).classList.add('active');
-    });
-  });
-
-  document.getElementById('uploadForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const label = document.getElementById('vidLabel').value.trim();
-    const src = document.getElementById('vidLink').value.trim();
-    const file = document.getElementById('vidFile').files[0];
-    if (!src && !file) return alert('Укажите ссылку на MP4 или выберите файл.');
-
-    if (src && !file) {
-      config.presetVideos = config.presetVideos || [];
-      config.presetVideos.push({ id: 'preset-' + Date.now(), label, src });
-      saveConfig();
-      document.getElementById('uploadForm').reset();
-      renderReels();
-    } else {
-      const tx = db.transaction('reels', 'readwrite');
-      tx.objectStore('reels').add({ id: 'reel-' + Date.now(), label, src, blob: file });
-      tx.oncomplete = () => { document.getElementById('uploadForm').reset(); renderReels(); };
-    }
-  });
-
-  document.getElementById('linksForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    config.brandName = document.getElementById('cfgBrandName').value.trim() || 'STUDIO CUT';
-    config.footerCopy = document.getElementById('cfgFooterCopy').value.trim();
-    config.tg = document.getElementById('cfgTg').value.trim();
-    config.vk = document.getElementById('cfgVk').value.trim();
-    config.ig = document.getElementById('cfgIg').value.trim();
-    config.yt = document.getElementById('cfgYt').value.trim();
-    saveConfig();
-    alert('Бренд и ссылки сохранены!');
-  });
-
-  document.getElementById('textsForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    config.bgWord = document.getElementById('cfgBgWord').value.trim();
-    config.heroScript = document.getElementById('cfgHeroScript').value.trim();
-    config.heroTitleTop = document.getElementById('cfgHeroTitleTop').value.trim();
-    config.heroTitleAccent = document.getElementById('cfgHeroTitleAccent').value.trim();
-    config.heroSub = document.getElementById('cfgHeroSub').value.trim();
-    config.worksTitle = document.getElementById('cfgWorksTitle').value.trim();
-    config.plaque1 = document.getElementById('cfgPlaque1').value.trim();
-    config.plaque2 = document.getElementById('cfgPlaque2').value.trim();
-    config.plaque3 = document.getElementById('cfgPlaque3').value.trim();
-    config.c1Tag = document.getElementById('cfgC1Tag').value.trim();
-    config.c1Title = document.getElementById('cfgC1Title').value.trim();
-    config.c1Text = document.getElementById('cfgC1Text').value.trim();
-    config.c2Tag = document.getElementById('cfgC2Tag').value.trim();
-    config.c2Title = document.getElementById('cfgC2Title').value.trim();
-    config.c2Text = document.getElementById('cfgC2Text').value.trim();
-    config.c3Tag = document.getElementById('cfgC3Tag').value.trim();
-    config.c3Title = document.getElementById('cfgC3Title').value.trim();
-    config.c3Text = document.getElementById('cfgC3Text').value.trim();
-    config.footerCta = document.getElementById('cfgFooterCta').value.trim();
-    saveConfig();
-    alert('Тексты обновлены!');
-  });
-
-  // Экспорт готового index.html с вшитыми настройками и ссылками на видео
-  document.getElementById('exportHtmlBtn').addEventListener('click', () => {
-    const docClone = document.documentElement.cloneNode(true);
-    docClone.querySelector('#adminModal').classList.remove('open');
-    docClone.querySelector('#siteConfigScript').textContent = `
-  window.DEFAULT_CONFIG = ${JSON.stringify(config, null, 2)};
-`;
-    const fullHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
-    const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'index.html';
-    a.click();
-  });
-
-  applyConfig();
-</script>
-<!-- === ДОПОЛНЕНИЕ ДЛЯ V29: ЧАСТЬ 1 ИЗ 2 === -->
-<style>
-  .reel-card { cursor: pointer; }
-  .reel-card.ratio-169 { flex-basis: 448px !important; aspect-ratio: 16 / 9 !important; }
-  .reel-card img { width: 100%; height: 100%; object-fit: cover; display: block; background: #04060a; }
-  .ext-card-cover {
-    width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.24), #060912 80%); text-align: center; padding: 16px;
-  }
-  .ext-host-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent-bright, #60a5fa); text-transform: uppercase; }
-    .ext-play-btn, #prevBtn, #nextBtn { display: none !important; }
-  .sc-rows-wrap { display: flex; flex-direction: column; gap: 32px; }
-  .sc-row-box { position: relative; }
-  .sc-row-box.is-empty { display: none; }
-  .sc-row-track {
-    display: flex; gap: 24px; overflow-x: auto; scroll-behavior: smooth;
-    scrollbar-width: none; padding: 10px 4px 14px; justify-content: center;
-  }
-  .sc-row-track.is-overflowing { justify-content: flex-start; padding-left: 8px; padding-right: 8px; }
-  .sc-row-track::-webkit-scrollbar { display: none; }
-  .sc-row-arrow {
-    position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px;
-    border-radius: 50%; background: rgba(11, 16, 28, 0.92); border: 1px solid var(--border-bright);
-    color: #fff; display: none; place-items: center; cursor: pointer; z-index: 15;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7); transition: 0.2s;
-  }
-  .sc-row-arrow.visible { display: grid; }
-  .sc-row-arrow:hover { background: var(--accent); border-color: var(--accent-bright); }
-  .sc-row-prev { left: -14px; }
-  .sc-row-next { right: -14px; }
-  .reel-card { background-size: cover; background-position: center; flex-shrink: 0; }
-
-
-  .sc-row-track.is-overflowing { justify-content: flex-start; }
-  .sc-row-track::-webkit-scrollbar { display: none; }
-  .sc-row-track:empty { display: none; }
-  .reel-card { background-size: cover; background-position: center; }
-  .reel-card:hover .ext-play-btn { background: var(--accent, #3b82f6); transform: translate(-50%, -50%) scale(1.08); }
-
-  #scTheaterOv {
-    position: fixed; inset: 0; background: rgba(3, 5, 9, 0.86); backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; z-index: 900; padding: 24px;
-  }
-  #scTheaterOv.open { display: flex; }
-  #scTheaterBox {
-    position: relative; background: #04060a; border: 1px solid rgba(96, 165, 250, 0.45);
-    border-radius: 22px; overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.92), 0 0 50px rgba(59, 130, 246, 0.25);
-  }
-  #scTheaterBox.ratio-916 { width: min(410px, 86vw); aspect-ratio: 9 / 16; max-height: 86vh; }
-  #scTheaterBox.ratio-169 { width: min(900px, 90vw); aspect-ratio: 16 / 9; max-height: 84vh; }
-  #scTheaterBox iframe, #scTheaterBox video { width: 100%; height: 100%; border: 0; display: block; background: #000; }
-  #scTheaterClose {
-    position: fixed; top: 22px; right: 26px; width: 42px; height: 42px; border-radius: 50%;
-    background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(96, 165, 250, 0.4); color: #fff;
-    font-size: 1.45rem; cursor: pointer; display: grid; place-items: center; z-index: 910;
-  }
-  #scTheaterClose:hover { background: #3b82f6; }
-
-  #scAuthOv {
-    position: fixed; inset: 0; background: rgba(3, 5, 9, 0.88); backdrop-filter: blur(12px);
-    display: none; align-items: center; justify-content: center; z-index: 950; padding: 20px;
-  }
-  #scAuthOv.open { display: flex; }
-  @media (max-width: 900px) { .reel-card.ratio-169 { flex-basis: 300px !important; } }
-</style>
-
-<div id="scTheaterOv">
-  <button id="scTheaterClose" type="button">&times;</button>
-  <div id="scTheaterBox" class="ratio-916"></div>
-</div>
-
-<div id="scAuthOv">
-  <div class="modal-box" style="max-width:380px">
-    <div class="modal-top"><h3 id="scAuthTitle">Вход в настройки</h3><button class="modal-close" type="button" id="scAuthClose">&times;</button></div>
-    <form id="scAuthForm">
-      <div class="field"><label id="scAuthLbl">Введите пароль</label><input type="password" id="scAuthInput" required></div>
-      <button type="submit" class="btn-primary">Продолжить</button>
-    </form>
-  </div>
-</div>
-<!-- === ДОПОЛНЕНИЕ ДЛЯ V29: ЧАСТЬ 2 ИЗ 2 (ИСПРАВЛЕННАЯ) === -->
-<!-- === ДОПОЛНЕНИЕ ДЛЯ V29: ЧАСТЬ 2 ИЗ 2 (ФИНАЛ) === -->
-<script id="scSecHash" type="text/plain"></script>
-<script>
-(function () {
-  const HASH_KEY = 'sc_admin_sha256_v29';
-  const RATIO_KEY = 'sc_ratios_v29';
-  let authed = false;
-  let ratioMap = JSON.parse(localStorage.getItem(RATIO_KEY) || '{}');
-
-  function getSavedHash() {
-    const embedded = (document.getElementById('scSecHash').textContent || '').trim();
-    return localStorage.getItem(HASH_KEY) || embedded;
-  }
-
-  async function sha256(str) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sc_v29_' + str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  function parseVideoLink(url) {
-    if (!url) return { type: 'none' };
     const s = String.fromCharCode(47);
     const h = 'https:' + s + s;
-    const ytDom = 'youtube' + '.com';
+    const ytDom = 'www.youtube' + '.com';
     const ytImgDom = 'i.ytimg' + '.com';
     const kinDom = 'kinescope' + '.io';
     const vkDom = 'vk' + '.com';
     const ruDom = 'rutube' + '.ru';
 
-    let m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-    if (m) return {
-      type: 'iframe',
-      embed: h + ytDom + s + 'embed' + s + m[1] + '?autoplay=1&rel=0',
-      thumb: h + ytImgDom + s + 'vi' + s + m[1] + s + 'hqdefault.jpg',
-      host: 'YouTube'
-    };
-    m = url.match(/kinescope\.io\/(?:embed\/)?([a-zA-Z0-9-]+)/);
-    if (m) return {
-      type: 'iframe',
-      embed: h + kinDom + s + 'embed' + s + m[1] + '?autoplay=1',
-      oembed: h + kinDom + s + 'oembed?url=' + encodeURIComponent(h + kinDom + s + m[1]),
-      host: 'Kinescope'
-    };
-    m = url.match(/vk(?:video\.ru|\.com)\/(?:video|clip)(-?\d+)_(\d+)/);
-    if (m) return {
-      type: 'iframe',
-      embed: h + vkDom + s + 'video_ext.php?oid=' + m[1] + '&id=' + m[2] + '&autoplay=1',
-      host: 'VK Видео'
-    };
-    m = url.match(/rutube\.ru\/(?:video|shorts|play\/embed)\/([a-zA-Z0-9]+)/);
-    if (m) return {
-      type: 'iframe',
-      embed: h + ruDom + s + 'play' + s + 'embed' + s + m[1] + '?autoplay=1',
-      thumb: h + ruDom + s + 'api' + s + 'video' + s + m[1] + s + 'thumbnail' + s + '?redirect=1',
-      host: 'Rutube'
-    };
-    return { type: 'video', src: url, host: 'MP4' };
+    let m = safeUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (m) {
+      return {
+        type: 'iframe',
+        embed: h + ytDom + s + 'embed' + s + m[1] + '?autoplay=1&rel=0',
+        thumb: h + ytImgDom + s + 'vi' + s + m[1] + s + 'hqdefault.jpg',
+        host: 'YouTube'
+      };
+    }
+    m = safeUrl.match(/kinescope\.io\/(?:embed\/)?([a-zA-Z0-9-]+)/);
+    if (m) {
+      return {
+        type: 'iframe',
+        embed: h + kinDom + s + 'embed' + s + m[1] + '?autoplay=1',
+        oembed: h + kinDom + s + 'oembed?url=' + encodeURIComponent(h + kinDom + s + m[1]),
+        host: 'Kinescope'
+      };
+    }
+    m = safeUrl.match(/vk(?:video\.ru|\.com)\/(?:video|clip)(-?\d+)_(\d+)/);
+    if (m) {
+      return {
+        type: 'iframe',
+        embed: h + vkDom + s + 'video_ext.php?oid=' + m[1] + '&id=' + m[2] + '&autoplay=1',
+        host: 'VK Видео'
+      };
+    }
+    m = safeUrl.match(/rutube\.ru\/(?:video|shorts|play\/embed)\/([a-zA-Z0-9]+)/);
+    if (m) {
+      return {
+        type: 'iframe',
+        embed: h + ruDom + s + 'play' + s + 'embed' + s + m[1] + '?autoplay=1',
+        thumb: h + ruDom + s + 'api' + s + 'video' + s + m[1] + s + 'thumbnail' + s + '?redirect=1',
+        host: 'Rutube'
+      };
+    }
+    return { type: 'video', src: safeUrl, host: 'MP4' };
   }
 
-  function applySmartThumb(card, parsed) {
+  function buildFallbackCover(card, hostText) {
+    card.textContent = '';
+    const cover = document.createElement('div');
+    cover.className = 'ext-card-cover';
+    const tag = document.createElement('span');
+    tag.className = 'ext-host-tag';
+    tag.textContent = hostText || 'VIDEO';
+    cover.appendChild(tag);
+    card.appendChild(cover);
+  }
+
+  function applyCardMedia(card, parsed) {
+    if (parsed.type === 'video' && parsed.src) {
+      card.textContent = '';
+      const vid = document.createElement('video');
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
+      vid.src = parsed.src.startsWith('blob:') ? parsed.src : (parsed.src + '#t=0.1');
+      vid.onerror = () => buildFallbackCover(card, parsed.host);
+      card.appendChild(vid);
+      return;
+    }
+
     if (parsed.thumb) {
+      card.textContent = '';
       const img = document.createElement('img');
-      img.src = parsed.thumb;
       img.alt = '';
-      img.onerror = () => {
-        img.remove();
-        card.innerHTML = '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>';
-      };
-      card.innerHTML = '';
+      img.loading = 'lazy';
+      img.src = parsed.thumb;
+      img.onerror = () => buildFallbackCover(card, parsed.host);
       card.appendChild(img);
       return;
     }
-    card.innerHTML = '<div class="ext-card-cover"><span class="ext-host-tag">' + parsed.host + '</span></div>';
-    if (parsed.oembed) {
-      fetch(parsed.oembed).then(r => r.json()).then(d => {
-        if (d && d.thumbnail_url) {
-          card.innerHTML = '<img src="' + d.thumbnail_url + '" alt="">';
-        }
-      }).catch(() => {});
-    }
-  }
 
-  const adminModal = document.getElementById('adminModal');
-  const authOv = document.getElementById('scAuthOv');
-
-  function askPassword() {
-    if (!adminModal) return;
-    if (authed) { adminModal.classList.add('open'); return; }
-    const saved = getSavedHash();
-    document.getElementById('scAuthTitle').textContent = saved ? 'Вход в настройки' : 'Создайте пароль';
-    document.getElementById('scAuthLbl').textContent = saved ? 'Введите пароль администратора' : 'Придумайте пароль (минимум 4 символа)';
-    document.getElementById('scAuthInput').value = '';
-    authOv.classList.add('open');
-  }
-
-  if (adminModal) {
-    new MutationObserver(() => {
-      if (adminModal.classList.contains('open') && !authed) {
-        adminModal.classList.remove('open');
-        askPassword();
-      }
-    }).observe(adminModal, { attributes: true, attributeFilter: ['class'] });
-  }
-
-  document.getElementById('scAuthClose').onclick = () => authOv.classList.remove('open');
-  document.getElementById('scAuthForm').onsubmit = async (e) => {
-    e.preventDefault();
-    const val = document.getElementById('scAuthInput').value;
-    const h = await sha256(val);
-    const saved = getSavedHash();
-    if (!saved) {
-      if (val.length < 4) return alert('Минимум 4 символа');
-      localStorage.setItem(HASH_KEY, h);
-      document.getElementById('scSecHash').textContent = h;
-      authed = true; authOv.classList.remove('open'); adminModal.classList.add('open');
-    } else if (h === saved) {
-      authed = true; authOv.classList.remove('open'); adminModal.classList.add('open');
-    } else {
-      alert('Неверный пароль');
-    }
-  };
-
-  const form = document.getElementById('uploadForm');
-  let ratioSelect = null;
-  if (form) {
-    const wrap = document.createElement('div');
-    wrap.className = 'field';
-    wrap.innerHTML = '<label>Формат видео</label><select id="scRatioSel" style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border-bright);background:var(--bg);color:#fff;font-size:0.88rem;"><option value="ratio-916">Вертикальное (9:16)</option><option value="ratio-169">Горизонтальное (16:9)</option></select>';
-    form.insertBefore(wrap, form.querySelector('button[type="submit"]'));
-    ratioSelect = document.getElementById('scRatioSel');
-
-    const urlInp = document.getElementById('vidLink');
-    if (urlInp) {
-      urlInp.type = 'text';
-      urlInp.placeholder = 'YouTube, Shorts, Kinescope, VK Видео, Rutube или .mp4';
-    }
-
-    form.addEventListener('submit', () => {
-      const nameInp = document.getElementById('vidLabel');
-      if (nameInp && nameInp.value.trim()) {
-        ratioMap[nameInp.value.trim()] = ratioSelect.value;
-        localStorage.setItem(RATIO_KEY, JSON.stringify(ratioMap));
-      }
-    }, true);
-  }
-
-  const tOv = document.getElementById('scTheaterOv');
-  const tBox = document.getElementById('scTheaterBox');
-  function openTheater(parsed, ratioClass) {
-    tBox.className = ratioClass || 'ratio-916';
-    if (parsed.type === 'iframe') {
-      tBox.innerHTML = '<iframe src="' + parsed.embed + '" allow="autoplay;fullscreen;picture-in-picture;encrypted-media" allowfullscreen></iframe>';
-    } else if (parsed.src) {
-      tBox.innerHTML = '<video src="' + parsed.src + '" controls autoplay playsinline></video>';
-    }
-    tOv.classList.add('open');
-  }
-  function closeTheater() {
-    tOv.classList.remove('open');
-    tBox.innerHTML = '';
-  }
-  document.getElementById('scTheaterClose').onclick = closeTheater;
-  tOv.onclick = (e) => { if (e.target === tOv) closeTheater(); };
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTheater(); });
-
-  const track = document.getElementById('videoTrack');
-  let row916 = null, row169 = null, box916 = null, box169 = null;
-
-  function ensureRows() {
-    if (!track) return;
-    if (!document.getElementById('scRowsWrap')) {
-      track.style.display = 'block';
-      track.style.overflow = 'visible';
-      const wrap = document.createElement('div');
-      wrap.id = 'scRowsWrap';
-      wrap.className = 'sc-rows-wrap';
-      wrap.innerHTML =
-        '<div class="sc-row-box is-empty" id="scBox916">' +
-          '<button type="button" class="sc-row-arrow sc-row-prev" id="scPrev916" aria-label="Назад">&#10094;</button>' +
-          '<div class="sc-row-track" id="scRow916"></div>' +
-          '<button type="button" class="sc-row-arrow sc-row-next" id="scNext916" aria-label="Вперёд">&#10095;</button>' +
-        '</div>' +
-        '<div class="sc-row-box is-empty" id="scBox169">' +
-          '<button type="button" class="sc-row-arrow sc-row-prev" id="scPrev169" aria-label="Назад">&#10094;</button>' +
-          '<div class="sc-row-track" id="scRow169"></div>' +
-          '<button type="button" class="sc-row-arrow sc-row-next" id="scNext169" aria-label="Вперёд">&#10095;</button>' +
-        '</div>';
-      track.appendChild(wrap);
-
-      box916 = document.getElementById('scBox916');
-      box169 = document.getElementById('scBox169');
-      row916 = document.getElementById('scRow916');
-      row169 = document.getElementById('scRow169');
-
-      document.getElementById('scPrev916').onclick = () => row916.scrollBy({ left: -300, behavior: 'smooth' });
-      document.getElementById('scNext916').onclick = () => row916.scrollBy({ left: 300, behavior: 'smooth' });
-      document.getElementById('scPrev169').onclick = () => row169.scrollBy({ left: -472, behavior: 'smooth' });
-      document.getElementById('scNext169').onclick = () => row169.scrollBy({ left: 472, behavior: 'smooth' });
-    } else {
-      box916 = document.getElementById('scBox916');
-      box169 = document.getElementById('scBox169');
-      row916 = document.getElementById('scRow916');
-      row169 = document.getElementById('scRow169');
-    }
-  }
-
-  function checkRowsOverflow() {
-    [
-      { row: row916, box: box916, prev: 'scPrev916', next: 'scNext916' },
-      { row: row169, box: box169, prev: 'scPrev169', next: 'scNext169' }
-    ].forEach(item => {
-      if (!item.row || !item.box) return;
-      const hasCards = item.row.children.length > 0;
-      item.box.classList.toggle('is-empty', !hasCards);
-      if (!hasCards) return;
-      const over = item.row.scrollWidth > item.row.clientWidth + 4;
-      item.row.classList.toggle('is-overflowing', over);
-      const p = document.getElementById(item.prev);
-      const n = document.getElementById(item.next);
-      if (p) p.classList.toggle('visible', over);
-      if (n) n.classList.toggle('visible', over);
-    });
-  }
-  window.addEventListener('resize', checkRowsOverflow);
-
-  function upgradeCards() {
-    if (!track) return;
-    const rawCards = Array.from(track.children).filter(el => el.classList.contains('reel-card'));
-    if (!rawCards.length) return;
-
-    ensureRows();
-    const rows = Array.from(document.querySelectorAll('.saved-row span')).map(s => s.textContent.trim());
-    const savedCfg = JSON.parse(localStorage.getItem('StudioCutSiteConfig_v29') || '{}');
-    const presetVideos = savedCfg.presetVideos || (window.DEFAULT_CONFIG && window.DEFAULT_CONFIG.presetVideos) || [];
-
-    rawCards.forEach((card, i) => {
-      const vidData = presetVideos[i] || {};
-      const label = vidData.label || rows[i] || '';
-      const rClass = ratioMap[label] || 'ratio-916';
-      card.classList.remove('ratio-916', 'ratio-169');
-      card.classList.add(rClass);
-
-      const vid = card.querySelector('video');
-      const rawSrc = vidData.src || (vid ? (vid.getAttribute('src') || '') : '');
-      const parsed = parseVideoLink(rawSrc);
-
-      if (parsed.type === 'iframe') {
-        applySmartThumb(card, parsed);
-      } else if (vid) {
-        vid.removeAttribute('controls');
-        vid.muted = true;
-        if (rawSrc && !rawSrc.startsWith('blob:')) vid.src = rawSrc + '#t=0.1';
-      }
-
-      card.onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openTheater(parsed, rClass);
-      };
-
-      if (rClass === 'ratio-169') row169.appendChild(card);
-      else row916.appendChild(card);
-    });
-
-    requestAnimationFrame(checkRowsOverflow);
-    setTimeout(checkRowsOverflow, 150);
-  }
-
-  if (track) {
-    new MutationObserver(upgradeCards).observe(track, { childList: true });
-    setTimeout(upgradeCards, 250);
-  }
+    buildFallbackCover(card, parsed.host);
+    if (parsed.oembed) {fetch(parsed.oembed)
+.then(r => r.json())
+.then(data => {
+const safeThumb = data && sanitizeUrl(data.thumbnail_url, false);
+if (safeThumb) {
+card.textContent = '';
+const img = document.createElement('img');
+img.alt = '';
+img.src = safeThumb;
+img.onerror = () => buildFallbackCover(card, parsed.host);
+card.appendChild(img);
+}
+})
+.catch(() => {});
+}
+}
+const tOv = document.getElementById('scTheaterOv');
+const tBox = document.getElementById('scTheaterBox');
+function openTheater(parsed, ratioClass) {
+if (parsed.type === 'none') return;
+tBox.className = 'theater-box ' + (ratioClass === 'ratio-169' ? 'ratio-169' : 'ratio-916');
+tBox.textContent = '';
+if (parsed.type === 'iframe') {
+const iframe = document.createElement('iframe');
+iframe.setAttribute('src', parsed.embed);
+iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+iframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
+iframe.setAttribute('allowfullscreen', '');
+tBox.appendChild(iframe);
+} else if (parsed.src) {
+const video = document.createElement('video');
+video.src = parsed.src;
+video.controls = true;
+video.autoplay = true;
+video.playsInline = true;
+tBox.appendChild(video);
+}
+tOv.classList.add('open');
+}
+function closeTheater() {
+tOv.classList.remove('open');
+tBox.textContent = '';
+}
+document.getElementById('scTheaterClose').addEventListener('click', closeTheater);
+tOv.addEventListener('click', (e) => { if (e.target === tOv) closeTheater(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTheater(); });
+const worksSection = document.getElementById('works');
+const worksBridge = document.getElementById('worksBridge');
+const box916 = document.getElementById('scBox916');
+const box169 = document.getElementById('scBox169');
+const row916 = document.getElementById('scRow916');
+const row169 = document.getElementById('scRow169');
+function updateRowArrows() {
+[
+{ row: row916, box: box916, prev: 'scPrev916', next: 'scNext916' },
+{ row: row169, box: box169, prev: 'scPrev169', next: 'scNext169' }
+].forEach((item) => {
+const hasCards = item.row.children.length > 0;
+item.box.classList.toggle('is-empty', !hasCards);
+if (!hasCards) return;
+const overflowing = item.row.scrollWidth > item.row.clientWidth + 4;
+item.row.classList.toggle('is-overflowing', overflowing);
+document.getElementById(item.prev).classList.toggle('visible', overflowing);
+document.getElementById(item.next).classList.toggle('visible', overflowing);
+});
+}
+document.getElementById('scPrev916').addEventListener('click', () => row916.scrollBy({ left: -300, behavior: 'smooth' }));
+document.getElementById('scNext916').addEventListener('click', () => row916.scrollBy({ left: 300, behavior: 'smooth' }));
+document.getElementById('scPrev169').addEventListener('click', () => row169.scrollBy({ left: -472, behavior: 'smooth' }));
+document.getElementById('scNext169').addEventListener('click', () => row169.scrollBy({ left: 472, behavior: 'smooth' }));
+window.addEventListener('resize', updateRowArrows);
+function renderVideos() {
+const preset = Array.isArray(window.SC_STATE.config.presetVideos) ? window.SC_STATE.config.presetVideos : [];
+const blobs = Array.isArray(window.SC_STATE.localBlobVideos) ? window.SC_STATE.localBlobVideos : [];
+const allVideos = [...preset, ...blobs];
+row916.textContent = '';
+row169.textContent = '';
+if (allVideos.length === 0) {
+worksSection.classList.add('is-hidden');
+worksBridge.style.marginBottom = '12px';
+if (typeof window.SC_RENDER_ADMIN_LIST === 'function') window.SC_RENDER_ADMIN_LIST();
+return;
+}
+worksSection.classList.remove('is-hidden');
+worksBridge.style.marginBottom = '0';
+allVideos.forEach((item) => {
+const parsed = parseVideoLink(item.src);
+if (parsed.type === 'none') return;
+const rClass = item.ratio === 'ratio-169' ? 'ratio-169' : 'ratio-916';
+const card = document.createElement('div');
+card.className = 'reel-card ' + rClass;
+applyCardMedia(card, parsed);
+card.addEventListener('click', () => openTheater(parsed, rClass));
+if (rClass === 'ratio-169') row169.appendChild(card);
+else row916.appendChild(card);
+});
+if (typeof window.SC_RENDER_ADMIN_LIST === 'function') window.SC_RENDER_ADMIN_LIST();
+requestAnimationFrame(updateRowArrows);
+setTimeout(updateRowArrows, 160);
+}
+window.SC_RENDER_VIDEOS = renderVideos;
+const header = document.getElementById('siteHeader');
+let lastScrollY = window.scrollY;
+let hideProgress = 0;
+window.addEventListener('scroll', () => {
+const currentY = window.scrollY;
+const delta = currentY - lastScrollY;
+lastScrollY = currentY;
+hideProgress = currentY <= 10 ? 0 : Math.min(1, Math.max(0, hideProgress + delta / 160));
+header.style.transform = 'translateY(-' + (hideProgress * 100) + '%)';
+}, { passive: true });
+applyPublicConfig();
+renderVideos();
 })();
 </script>
 </body>
 </html>
-
